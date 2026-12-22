@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { READING_RULES } from '../data/reading'
 import { speak, stopSpeaking } from '../lib/audio'
+import { macron } from '../lib/typography'
 import { useI18n } from '../i18n/I18nContext'
 import { SpeakerIcon } from '../components/Icons'
 
@@ -45,7 +46,7 @@ export function ReadingPage() {
                         <span className="font-jp text-xl leading-none text-ink">{ex.kana}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block font-serif text-sm leading-tight text-ink">
-                            {ex.romaji}
+                            {macron(ex.romaji)}
                           </span>
                           <span className="mt-0.5 block truncate text-[11px] leading-tight text-faint">
                             {lang === 'fr' ? ex.fr : ex.en}

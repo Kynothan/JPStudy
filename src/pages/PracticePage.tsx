@@ -11,6 +11,7 @@ import {
 } from '../data/kana'
 import { getStrokes } from '../data/strokes'
 import { kanaToRomaji } from '../lib/romaji'
+import { macron } from '../lib/typography'
 import { WORDS, WORD_THEMES, wordsOfScript, type Word } from '../data/words'
 import {
   buildQuestions,
@@ -1421,7 +1422,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             {question.kind === 'kana' && question.mode === 'romaji-to-kana' && (
               <div className="flex min-h-44 flex-col items-center justify-center gap-4 py-6">
                 <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
-                  {question.target.romaji}
+                  {macron(question.target.romaji)}
                 </span>
                 <button
                   type="button"
@@ -1574,7 +1575,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             {question.kind === 'word' && question.mode === 'romaji-to-word' && (
               <div className="flex min-h-44 flex-col items-center justify-center gap-3 py-6">
                 <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
-                  {question.target.romaji}
+                  {macron(question.target.romaji)}
                 </span>
                 <button
                   type="button"
@@ -1647,7 +1648,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
               <div className="py-5">
                 <div className="flex min-h-24 flex-col items-center justify-center gap-1.5">
                   <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
-                    {question.target.romaji}
+                    {macron(question.target.romaji)}
                   </span>
                 </div>
 
@@ -1809,7 +1810,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                           opt.romaji.length > 8 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl',
                         )}
                       >
-                        {opt.romaji}
+                        {macron(opt.romaji)}
                       </span>
                     ) : (
                       <span
@@ -1882,7 +1883,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                     >
                       {question.kind === 'word' ? wordDisplay : question.target.kana}
                     </span>
-                    <span className="font-serif text-2xl text-muted">({question.target.romaji})</span>
+                    <span className="font-serif text-2xl text-muted">({macron(question.target.romaji)})</span>
                   </p>
                   {question.kind === 'word' && (
                     <p className="mt-1.5 text-sm text-muted">
