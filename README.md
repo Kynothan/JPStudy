@@ -28,7 +28,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 
 ## Direction artistique
 
-Interface de type « carnet d'étude japonais » : fond papier à grain discret, encre chaude, typographie **Shippori Mincho** pour les titres et les grands kana, lettres à macron composées en lettre de base (Shippori) + macron combinant (IBM Plex Sans) car les glyphes précomposés ū/ō/ā/ē sont absents de Shippori Mincho, **IBM Plex Sans** pour le texte, **Zen Kaku Gothic New** pour les kana des tableaux. Accents vermillon (朱, hiragana) et indigo (藍, katakana) ; grilles à filets fins façon table d'imprimerie ; coins peu arrondis, pas de dégradés ni de cartes en verre.
+Interface de type « carnet d'étude japonais » : fond papier à grain discret, encre chaude, typographie **Shippori Mincho** pour les titres et les grands kana, voyelles à macron des titres en serif rendues avec la lettre de base (Shippori Mincho, qui n'a pas les glyphes ū/ō) et un macron dessiné en CSS (composant `MacronText`), **IBM Plex Sans** pour le texte, **Zen Kaku Gothic New** pour les kana des tableaux. Accents vermillon (朱, hiragana) et indigo (藍, katakana) ; grilles à filets fins façon table d'imprimerie ; coins peu arrondis, pas de dégradés ni de cartes en verre.
 
 ## Développement
 

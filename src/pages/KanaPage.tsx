@@ -4,6 +4,7 @@ import { masteryOf, type StatsMap } from '../lib/progress'
 import { speak, speakSequence, stopSpeaking } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { cx, MasteryDot } from '../components/ui'
+import { MacronText } from '../components/MacronText'
 import { KanaDetail } from '../components/KanaDetail'
 import { ArrowDownIcon, ArrowRightIcon, SpeakerIcon } from '../components/Icons'
 
@@ -228,7 +229,7 @@ export function KanaPage({ stats, onPractice, onGoPractice }: Props) {
         <div className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif text-[1.7rem] leading-tight font-semibold text-ink sm:text-[2rem]">
-              {t.kanaPage.tablesTitle}
+              <MacronText text={t.kanaPage.tablesTitle} />
             </h2>
             <p className="mt-1.5 text-sm text-muted">
               {t.kanaPage.tablesSummary(totalKana, learnedByScript(script))}{' '}
@@ -301,7 +302,7 @@ export function KanaPage({ stats, onPractice, onGoPractice }: Props) {
         <div className="mt-8 border-t border-line pt-8 sm:pt-10">
           <div className="border-b border-line pb-3">
             <h2 className="font-serif text-[1.35rem] leading-tight font-semibold text-ink sm:text-[1.55rem]">
-              {t.kanaPage.yoonTitle}
+              <MacronText text={t.kanaPage.yoonTitle} />
             </h2>
             <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-muted">{t.kanaPage.yoonNote}</p>
           </div>

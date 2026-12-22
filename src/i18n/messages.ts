@@ -107,10 +107,10 @@ export const fr = {
     voicedTitle: 'Sons voisés',
     voicedNote:
       "Les deux petits traits (゛, dakuten) voisent la consonne — か → が — et le petit rond (゜, handakuten) rend la consonne semi-voisée : は → ぱ.",
-    yoonTitle: 'Combinaisons (yōon)',
+    yoonTitle: 'Combinaisons (yōon)',
     yoonNote:
       "Un kana de la série き, し, ち, に, ひ, み, り (ou sa forme voisée) suivi d’un petit ゃ, ゅ ou ょ forme un seul son : き + ゃ → kya.",
-    tablesTitle: 'Tableaux gojūon',
+    tablesTitle: 'Tableaux gojūon',
     tablesSummary: (total: number, learned: number) =>
       `${total} kana · ${learned} déjà découvert${learned > 1 ? 's' : ''}.`,
     tablesHint: "Cliquez sur un kana pour l'écouter et ouvrir sa fiche.",
@@ -128,7 +128,7 @@ export const fr = {
     alt: 'Aussi transcrit',
     practice: "S'entraîner à écrire",
     yoonNoStrokes:
-      "Une combinaison (yōon) s'écrit avec deux caractères — par exemple き + ゃ. Elle n'a donc pas d'ordre des traits propre : voir l'ordre des traits de chaque kana séparément.",
+      "Une combinaison (yōon) s'écrit avec deux caractères — par exemple き + ゃ. Elle n'a donc pas d'ordre des traits propre : voir l'ordre des traits de chaque kana séparément.",
     noVoiceWarning:
       "Aucune voix japonaise détectée sur cet appareil : l'audio peut être muet. Vous pouvez en installer une dans les paramètres linguistiques du système.",
     notReviewed: 'Pas encore révisé',
@@ -194,18 +194,18 @@ export const fr = {
       },
       sokuon: {
         title: 'Le petit っ : une pause',
-        body: "Un petit っ devant une consonne marque une courte pause : la consonne suivante est comme doublée. En rōmaji, on double cette consonne (kitte, gakkō).",
+        body: "Un petit っ devant une consonne marque une courte pause : la consonne suivante est comme doublée. En rōmaji, on double cette consonne (kitte, gakkō).",
       },
       longVowels: {
         title: 'Les voyelles longues',
-        body: "Quand une voyelle de la même série suit une voyelle, le son est tenu deux fois plus longtemps : お + う, お + お, え + い, う + う. En rōmaji, on écrit souvent â, ô, û ou ei.",
+        body: "Quand une voyelle de la même série suit une voyelle, le son est tenu deux fois plus longtemps : お + う, お + お, え + い, う + う. En rōmaji, on écrit souvent â, ô, û ou ei.",
       },
       n: {
         title: 'Le ん',
         body: "ん ne se prononce jamais seul : il forme une syllabe qui se termine par un « n » et prend l'articulation de la consonne suivante (m devant m, b, p ; n ailleurs).",
       },
       yoon: {
-        title: 'Les combinaisons (yōon)',
+        title: 'Les combinaisons (yōon)',
         body: "Un kana de la série き, し, ち, に, ひ, み, り (ou leur forme voisée) suivi d'un petit ゃ, ゅ ou ょ forme un seul son : き + ゃ → kya. Avec し, ち et じ, la lecture change : sha, cha, ja.",
       },
     } as Record<ReadingRuleId, { title: string; body: string }>,
@@ -230,12 +230,12 @@ export const fr = {
     wordModes: {
       'word-to-romaji': {
         label: 'Lire un mot',
-        hint: "Un mot s'affiche : choisissez sa lecture en rōmaji.",
+        hint: "Un mot s'affiche : choisissez sa lecture en rōmaji.",
         prompt: 'Comment se lit ce mot ?',
       },
       'romaji-to-word': {
         label: 'Retrouver un mot',
-        hint: 'Un mot est donné en rōmaji et son joué : choisissez-le en japonais.',
+        hint: 'Un mot est donné en rōmaji et son joué : choisissez-le en japonais.',
         prompt: 'Quel mot correspond à cette lecture ?',
       },
       'listen-to-word': {
@@ -245,12 +245,12 @@ export const fr = {
       },
       'word-to-typing': {
         label: 'Écrire la lecture',
-        hint: "Un mot s'affiche : tapez sa lecture en rōmaji (ex. sushi).",
+        hint: "Un mot s'affiche : tapez sa lecture en rōmaji (ex. sushi).",
         prompt: 'Écrivez la lecture de ce mot',
       },
       'romaji-to-kana-typing': {
         label: 'Écrire en japonais',
-        hint: 'Un mot est donné en rōmaji : composez-le avec les kana (pas de dessin).',
+        hint: 'Un mot est donné en rōmaji : composez-le avec les kana (pas de dessin).',
         prompt: 'Écrivez ce mot en japonais',
       },
     } as Record<WordPracticeMode, { label: string; hint: string; prompt: string }>,
@@ -275,7 +275,7 @@ export const fr = {
     modes: {
       'kana-to-romaji': {
         label: 'Lire un kana',
-        hint: "Un kana s'affiche : choisissez sa lecture en rōmaji.",
+        hint: "Un kana s'affiche : choisissez sa lecture en rōmaji.",
         prompt: 'Comment se lit ce kana ?',
       },
       'romaji-to-kana': {
@@ -330,7 +330,7 @@ export const fr = {
     answeredDraw: 'Kana non reconnu (dessin)',
     typePlaceholder: 'ex. a',
     typePlaceholderWord: 'ex. sushi',
-    typeAria: 'Votre réponse en rōmaji',
+    typeAria: 'Votre réponse en rōmaji',
     typeCheck: 'Valider',
     selfCheck: 'Avais-tu ce kana ?',
     selfYes: 'Oui',
@@ -545,10 +545,10 @@ export const en: Messages = {
     voicedTitle: 'Voiced sounds',
     voicedNote:
       'Two small strokes (゛, dakuten) voice the consonant — か → が — and the small circle (゜, handakuten) makes it semi-voiced: は → ぱ.',
-    yoonTitle: 'Combinations (yōon)',
+    yoonTitle: 'Combinations (yōon)',
     yoonNote:
       'A kana from the き, し, ち, に, ひ, み, り series (or its voiced form) followed by a small ゃ, ゅ or ょ makes a single sound: き + ゃ → kya.',
-    tablesTitle: 'Gojūon charts',
+    tablesTitle: 'Gojūon charts',
     tablesSummary: (total: number, learned: number) =>
       `${total} kana · ${learned} learned so far.`,
     tablesHint: 'Click a kana to hear it and open its card.',
@@ -566,7 +566,7 @@ export const en: Messages = {
     alt: 'Also written',
     practice: 'Practise writing',
     yoonNoStrokes:
-      'A combination (yōon) is written with two characters — for example き + ゃ — so it has no stroke order of its own: see each kana separately.',
+      'A combination (yōon) is written with two characters — for example き + ゃ — so it has no stroke order of its own: see each kana separately.',
     noVoiceWarning:
       'No Japanese voice was found on this device, so audio may be silent. You can add one in your system language settings.',
     notReviewed: 'Not reviewed yet',
@@ -630,7 +630,7 @@ export const en: Messages = {
       },
       sokuon: {
         title: 'Small っ: a short pause',
-        body: 'A small っ before a consonant marks a short pause: the next consonant is doubled. In romaji this consonant is written twice (kitte, gakkō).',
+        body: 'A small っ before a consonant marks a short pause: the next consonant is doubled. In romaji this consonant is written twice (kitte, gakkō).',
       },
       longVowels: {
         title: 'Long vowels',
@@ -641,7 +641,7 @@ export const en: Messages = {
         body: 'ん never stands alone: it forms a syllable ending in an “n” sound and takes the shape of the following consonant (m before m, b, p; n elsewhere).',
       },
       yoon: {
-        title: 'Combinations (yōon)',
+        title: 'Combinations (yōon)',
         body: 'A kana from the き, し, ち, に, ひ, み, り series (or its voiced form) followed by a small ゃ, ゅ or ょ makes a single sound: き + ゃ → kya. With し, ち and じ the reading changes: sha, cha, ja.',
       },
     },

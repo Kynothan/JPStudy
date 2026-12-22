@@ -47,7 +47,7 @@
 
 @theme inline {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Shippori Mincho", "IBM Plex Sans", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
   --font-jp: "Zen Kaku Gothic New", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
 
   --color-paper: var(--paper);
@@ -264,4 +264,19 @@
   .animate-fade-in {
     animation: none;
   }
+}
+
+/* Voyelle à macron rendue sans glyphe précomposé : lettre de base dans la police
+   courante + barre dessinée en CSS (la police serif Shippori Mincho n'a pas ū/ō). */
+.macron-vowel {
+  position: relative;
+}
+.macron-vowel::after {
+  content: "";
+  position: absolute;
+  left: 0.06em;
+  right: 0.04em;
+  top: 0.40em;
+  height: max(1px, 0.06em);
+  background: currentColor;
 }
