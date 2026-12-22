@@ -91,6 +91,32 @@ function SelectMark({ active }: { active: boolean }) {
   )
 }
 
+/** Sceau de résultat (style tampon) : coche sur fond jade ou croix sur fond vermillon */
+function ResultSeal({ correct }: { correct: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        'animate-stamp-in relative mx-auto grid h-14 w-14 -rotate-6 place-items-center rounded-full shadow-[0_8px_20px_-8px_rgba(0,0,0,0.45)]',
+        correct ? 'bg-jade text-paper' : 'bg-shu text-on-shu',
+      )}
+    >
+      <span className="absolute inset-[3px] rounded-full border-2 border-current opacity-60" />
+      <svg
+        viewBox="0 0 24 24"
+        className="relative h-7 w-7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {correct ? <path d="M5 12.6 10 17.4 19 7" /> : <path d="M8 8l8 8M16 8l-8 8" />}
+      </svg>
+    </span>
+  )
+}
+
 /** Petit aperçu visuel du type de question (ex. あ → a). */
 function ModeExample({ id }: { id: QuizMode }) {
   const arrow = <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
@@ -906,34 +932,28 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
           <>
             <div
               aria-hidden="true"
-              className={cx(
-                'pointer-events-none fixed inset-0 z-[68] backdrop-blur-[1px]',
-                wasCorrect ? 'bg-jade/25' : 'bg-shu/25',
-              )}
+              className="pointer-events-none fixed inset-0 z-[68] bg-black/35 backdrop-blur-[1px]"
             />
-            <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[69] bg-black/25" />
             <div
               role="dialog"
               aria-modal="true"
               aria-label={wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
               className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain"
             >
-              <div className="flex min-h-full flex-col justify-end p-0 sm:p-4">
+              <div className="flex min-h-full flex-col justify-end p-3 pb-[calc(0.85rem+env(safe-area-inset-bottom))] sm:p-5">
                 <div
                   className={cx(
-                    'animate-fade-in relative mx-auto w-full max-w-md border-t bg-paper px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center shadow-[0_-14px_50px_rgba(0,0,0,0.35)] sm:mb-1 sm:rounded-[3px] sm:border sm:border-b sm:pb-5',
-                    wasCorrect ? 'border-jade/60' : 'border-shu/60',
+                    'animate-fade-in relative mx-auto w-full max-w-md rounded-[4px] border px-5 pt-6 pb-5 text-center shadow-[0_18px_55px_rgba(0,0,0,0.4)]',
+                    wasCorrect ? 'result-good' : 'result-bad',
                   )}
                 >
-                  <span
+                  <ResultSeal correct={wasCorrect} />
+                  <p
                     className={cx(
-                      'mx-auto grid h-10 w-10 place-items-center rounded-full',
-                      wasCorrect ? 'bg-jade/[0.12] text-jade' : 'bg-shu/[0.12] text-shu',
+                      'mt-3 font-serif text-lg font-semibold',
+                      wasCorrect ? 'text-jade' : 'text-shu',
                     )}
                   >
-                    {wasCorrect ? <CheckIcon className="h-5 w-5" /> : <XIcon className="h-5 w-5" />}
-                  </span>
-                  <p className={cx('mt-2.5 text-sm font-medium', wasCorrect ? 'text-jade' : 'text-shu')}>
                     {wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
                   </p>
                   <p className="mt-1.5 flex items-baseline justify-center gap-2.5">
