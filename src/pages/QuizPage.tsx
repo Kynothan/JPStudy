@@ -19,6 +19,7 @@ import { cx } from '../components/ui'
 import {
   ArrowRightIcon,
   CheckIcon,
+  EyeIcon,
   ChevronLeftIcon,
   KeyboardIcon,
   PenIcon,
@@ -38,6 +39,8 @@ interface Answer {
   chosen: Kana | null
   correct: boolean
   typed?: string
+  /** Dessin réalisé avec l'aide des pointillés (compté comme faux) */
+  helped?: boolean
 }
 
 interface Session {
@@ -183,6 +186,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
   const [drawStrokes, setDrawStrokes] = useState(0)
   const [drawValidated, setDrawValidated] = useState(0)
   const [drawHint, setDrawHint] = useState(false)
+  const [drawHelp, setDrawHelp] = useState(false)
+  const [drawHelped, setDrawHelped] = useState(false)
   const [showWriting, setShowWriting] = useState(false)
   const lockedRef = useRef(false)
   /** Autorise le passage à la question suivante par clic (désarmé pendant le clic qui a répondu) */
@@ -251,6 +256,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     drawValidatedRef.current = 0
     setDrawValidated(0)
     setDrawHint(false)
+    setDrawHelp(false)
+    setDrawHelped(false)
     setShowWriting(false)
   }
 
@@ -285,11 +292,17 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     advance()
   }
 
-  const record = (chosen: Kana | null, correct: boolean, typedValue?: string): boolean => {
+  const record = (
+    chosen: Kana | null,
+    correct: boolean,
+    typedValue?: string,
+    helped?: boolean,
+  ): boolean => {
     if (stage !== 'playing' || !question || lockedRef.current) return false
     lockedRef.current = true
-    setOutcome({ question, chosen, correct, typed: typedValue })
-    setAnswers((prev) => [...prev, { question, chosen, correct, typed: typedValue }])
+    const entry: Answer = { question, chosen, correct, typed: typedValue, helped }
+    setOutcome(entry)
+    setAnswers((prev) => [...prev, entry])
     onStats(question.target.id, correct)
     // Pas d'enchaînement automatique : le retour reste affiché jusqu'à un clic
     // n'importe où sur l'écran (ou Entrée). On n'arme le clic qu'après la fin de
@@ -317,7 +330,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
   }
 
   // Dessin : chaque trait est comparé au trait de référence attendu. Accepté, il
-  // reste ; refusé, il est retiré et le trait attendu s'affiche en pointillés.
+  // reste ; refusé, il est retiré (les pointillés ne s'affichent que via « Aide »).
   const handleDrawStroke = (points: { nx: number; ny: number }[]): boolean => {
     if (lockedRef.current || !question) return false
     const ref = drawRefStrokes[drawValidatedRef.current]
@@ -333,11 +346,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     return false
   }
 
-  // Tous les traits validés → bonne réponse automatique (pas d'auto-évaluation)
+  // Tous les traits validés → résultat automatique (faux si l'aide a été utilisée)
   useEffect(() => {
     if (stage !== 'playing' || !question || question.mode !== 'romaji-to-drawing') return
     if (drawRefStrokes.length > 0 && drawValidated >= drawRefStrokes.length) {
-      record(null, true)
+      record(null, !drawHelped, undefined, drawHelped)
     }
   })
 
@@ -687,7 +700,9 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
             )
           : question.mode === 'kana-to-typing'
             ? t.quiz.answeredWrong(outcome.typed ?? '—')
-            : t.quiz.answeredDraw
+            : outcome.helped
+              ? t.quiz.answeredHelp
+              : t.quiz.answeredDraw
         : null
 
     playingScreen = (
@@ -825,7 +840,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     onStrokesChange={setDrawStrokes}
                     onStrokeEnd={handleDrawStroke}
                   />
-                  {drawHint && drawRefSvg && !answered && (
+                  {drawHelp && drawRefSvg && !answered && (
                     <svg
                       viewBox={drawRefSvg.vb}
                       className="pointer-events-none absolute inset-0 h-full w-full text-shu/50"
@@ -843,7 +858,22 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   )}
                 </div>
 
-                <div className="mt-3 flex items-center justify-center">
+                <div className="mt-3 flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !drawHelp
+                      setDrawHelp(next)
+                      if (next) setDrawHelped(true)
+                    }}
+                    aria-pressed={drawHelp}
+                    disabled={answered}
+                    className={cx('btn btn-sm cursor-pointer', drawHelp ? 'btn-primary' : 'btn-outline')}
+                    title={t.quiz.drawHelpAria}
+                  >
+                    <EyeIcon className="h-4 w-4" />
+                    {t.quiz.drawHelp}
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -860,16 +890,19 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     {t.quiz.drawClear}
                   </button>
                 </div>
-                <p
-                  className={cx(
-                    'mt-1.5 text-center text-xs leading-relaxed',
-                    drawHint ? 'text-shu' : 'text-muted',
-                  )}
-                >
-                  {drawHint
-                    ? t.quiz.drawWrongStroke
-                    : t.quiz.drawProgress(drawValidated, drawRefStrokes.length)}
+                <p className="mt-1.5 text-center text-xs leading-relaxed text-muted">
+                  {t.quiz.drawProgress(drawValidated, drawRefStrokes.length)}
                 </p>
+                {drawHint && (
+                  <p className="mt-1 text-center text-xs leading-relaxed text-shu">
+                    {drawHelp ? t.quiz.drawWrongStrokeHelp : t.quiz.drawWrongStroke}
+                  </p>
+                )}
+                {drawHelped && (
+                  <p className="mt-1 text-center text-xs leading-relaxed text-gold">
+                    {t.quiz.drawHelpPenalty}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -1051,6 +1084,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
         return t.quiz.answeredWrong(`${m.chosen.kana} (${m.chosen.romaji})`)
       }
       if (m.question.mode === 'kana-to-typing') return t.quiz.answeredWrong(m.typed ?? '—')
+      if (m.helped) return t.quiz.answeredHelp
       return t.quiz.answeredDraw
     }
 

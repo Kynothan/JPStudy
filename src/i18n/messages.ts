@@ -215,7 +215,12 @@ export const fr = {
     drawCheck: 'Valider',
     drawProgress: (done: number, total: number) =>
       `${done} / ${total} trait${total > 1 ? 's' : ''} validé${total > 1 ? 's' : ''}`,
-    drawWrongStroke: "Ce n'est pas le bon trait : le trait attendu est indiqué en pointillés.",
+    drawWrongStroke: "Ce n'est pas le bon trait : réessayez (ou activez « Aide » pour voir le trait attendu).",
+    drawWrongStrokeHelp: "Ce n'est pas le bon trait : suivez les pointillés.",
+    drawHelp: 'Aide',
+    drawHelpAria: 'Afficher les pointillés du prochain trait (le kana sera compté comme faux)',
+    drawHelpPenalty: 'Aide utilisée : ce kana sera compté comme faux.',
+    answeredHelp: "Dessiné avec l'aide des pointillés",
     done: {
       sessionDone: 'Session terminée',
       perfect: 'Parfait, aucun faux pas ! 完璧',
@@ -520,7 +525,12 @@ export const en: Messages = {
     drawCheck: 'Check',
     drawProgress: (done: number, total: number) =>
       `${done} / ${total} stroke${total > 1 ? 's' : ''} checked`,
-    drawWrongStroke: 'That is not the right stroke: the expected one is shown dashed.',
+    drawWrongStroke: 'That is not the right stroke: try again (or turn on “Help” to see it).',
+    drawWrongStrokeHelp: 'That is not the right stroke: follow the dashed line.',
+    drawHelp: 'Help',
+    drawHelpAria: 'Show the next stroke as dashed lines (the kana will count as wrong)',
+    drawHelpPenalty: 'Help used: this kana will count as wrong.',
+    answeredHelp: 'Drawn with the dashed guide',
     done: {
       sessionDone: 'Session complete',
       perfect: 'Perfect — no slips! 完璧',

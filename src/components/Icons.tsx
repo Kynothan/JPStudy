@@ -181,6 +181,15 @@ export function ChartIcon({ className }: IconProps) {
   )
 }
 
+export function EyeIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M2.6 12S6.1 5.7 12 5.7 21.4 12 21.4 12 17.9 18.3 12 18.3 2.6 12 2.6 12Z" />
+      <circle cx="12" cy="12" r="2.9" />
+    </StrokeIcon>
+  )
+}
+
 export function TrashIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
