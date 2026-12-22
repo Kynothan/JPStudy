@@ -76,6 +76,15 @@ export const fr = {
     specimenLabel: 'Spécimen',
     specimenTitle: 'Les cinq voyelles',
     specimenHint: 'Cliquez pour écouter',
+    scriptsLabel: 'Deux écritures, deux usages',
+    scriptNotes: {
+      hiragana:
+        "Sert à écrire le japonais courant : la grammaire (particules comme は, が, を), les terminaisons des verbes et des adjectifs, et les mots sans kanji. Ses formes arrondies viennent de kanji simplifiés par la calligraphie.",
+      katakana:
+        "Sert aux emprunts récents : mots venus d’autres langues (コンピューター), noms étrangers (アメリカ), onomatopées et bruitages des mangas (ドキドキ), et à mettre un mot en valeur. Ses formes anguleuses sont tirées de parties de kanji.",
+    },
+    scriptsNote:
+      "Les deux écritures notent exactement les mêmes 46 sons : changer d’écriture ne change pas la prononciation (あ et ア se lisent tous les deux « a »).",
     tablesTitle: 'Tableaux gojūon',
     tablesSummary: (total: number, learned: number) =>
       `${total} kana · ${learned} déjà découvert${learned > 1 ? 's' : ''}.`,
@@ -388,6 +397,15 @@ export const en: Messages = {
     specimenLabel: 'Specimen',
     specimenTitle: 'The five vowels',
     specimenHint: 'Click to listen',
+    scriptsLabel: 'Two scripts, two uses',
+    scriptNotes: {
+      hiragana:
+        'Used for everyday Japanese: grammar (particles like は, が, を), verb and adjective endings, and words written without kanji. Its rounded shapes come from kanji simplified through calligraphy.',
+      katakana:
+        'Used for recent borrowings: loanwords (コンピューター), foreign names (アメリカ), manga sound effects and onomatopoeia (ドキドキ), and for emphasis. Its angular shapes are taken from parts of kanji.',
+    },
+    scriptsNote:
+      'Both scripts write exactly the same 46 sounds: switching script does not change the pronunciation (あ and ア are both read “a”).',
     tablesTitle: 'Gojūon charts',
     tablesSummary: (total: number, learned: number) =>
       `${total} kana · ${learned} learned so far.`,

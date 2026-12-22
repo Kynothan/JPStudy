@@ -122,6 +122,43 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
         </div>
       </section>
 
+      {/* Hiragana ou katakana ? — petit explicatif avant les tableaux */}
+      <section className="border-b border-line">
+        <div className="wrap py-8 sm:py-10">
+          <div className="card">
+            <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
+              <span className="label text-faint">{t.kanaPage.scriptsLabel}</span>
+              <span className="font-jp text-xs text-faint">ひらがな・カタカナ</span>
+            </div>
+            <div className="grid gap-px bg-line sm:grid-cols-2">
+              {(['hiragana', 'katakana'] as const).map((s) => (
+                <div key={s} className="flex gap-4 bg-surface px-4 py-4 sm:px-5">
+                  <span
+                    className={cx(
+                      'mt-0.5 shrink-0 font-serif text-4xl leading-none',
+                      s === 'hiragana' ? 'text-shu' : 'text-ai',
+                    )}
+                    aria-hidden="true"
+                  >
+                    {SCRIPT_KANA[s]}
+                  </span>
+                  <div>
+                    <h2 className="font-serif text-base leading-tight font-semibold text-ink">
+                      {t.scripts[s].name}{' '}
+                      <span className="font-jp text-xs font-medium text-faint">{t.scripts[s].jp}</span>
+                    </h2>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{t.kanaPage.scriptNotes[s]}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="border-t border-line px-4 py-3 text-[12px] leading-relaxed text-faint sm:px-5">
+              {t.kanaPage.scriptsNote}
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Tableaux gojūon */}
       <section id="tableaux" className="wrap scroll-mt-24 py-10 sm:py-14">
         <div className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
