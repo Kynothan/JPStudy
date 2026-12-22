@@ -28,7 +28,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 
 ## Direction artistique
 
-Interface de type « carnet d'étude japonais » : fond papier à grain discret, encre chaude, typographie **Shippori Mincho** pour les titres et les grands kana, **IBM Plex Sans** pour le texte, **Zen Kaku Gothic New** pour les kana des tableaux. Accents vermillon (朱, hiragana) et indigo (藍, katakana) ; grilles à filets fins façon table d'imprimerie ; coins peu arrondis, pas de dégradés ni de cartes en verre.
+Interface de type « carnet d'étude japonais » : fond papier à grain discret, encre chaude, typographie **Shippori Mincho** pour les titres et les grands kana, **Spectral** en secours pour les lettres à macron (ū, ō, ā, ē) absentes de Shippori Mincho, **IBM Plex Sans** pour le texte, **Zen Kaku Gothic New** pour les kana des tableaux. Accents vermillon (朱, hiragana) et indigo (藍, katakana) ; grilles à filets fins façon table d'imprimerie ; coins peu arrondis, pas de dégradés ni de cartes en verre.
 
 ## Développement
 
@@ -92,4 +92,4 @@ src/
 
 - Tracés d'ordre des traits : [KanjiVG](https://kanjivg.tagaini.net) — © Ulrich Apel, licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Prononciation audio : fichiers MP3 capturés depuis la voix « Google 日本語 » de Chrome (synthèse vocale du navigateur), hébergés avec le site dans `public/audio/`.
-- Polices : [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho), [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) et [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New) (Google Fonts).
+- Polices : [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho), [Spectral](https://fonts.google.com/specimen/Spectral), [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) et [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New) (Google Fonts).
