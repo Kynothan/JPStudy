@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { KANA_ROWS, SCRIPTS, SCRIPT_KANA, type Kana, type KanaScript } from '../data/kana'
 import { masteryOf, type StatsMap } from '../lib/progress'
-import { speak, speakSequence } from '../lib/audio'
+import { speak, speakSequence, stopSpeaking } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { cx, MasteryDot } from '../components/ui'
 import { KanaDetail } from '../components/KanaDetail'
@@ -206,7 +206,10 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
                     <button
                       key={k.id}
                       type="button"
-                      onClick={() => setSelected(k)}
+                      onClick={() => {
+                        speak(k.kana)
+                        setSelected(k)
+                      }}
                       aria-label={t.kanaPage.kanaAria(k.kana, k.romaji)}
                       className="group relative flex cursor-pointer flex-col items-center justify-center gap-1.5 py-3.5 transition-colors hover:bg-ink/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shu sm:py-4"
                     >
@@ -237,7 +240,10 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
         <KanaDetail
           kana={selected}
           stat={stats[selected.id]}
-          onClose={() => setSelected(null)}
+          onClose={() => {
+            stopSpeaking()
+            setSelected(null)
+          }}
           onPractice={onPractice}
         />
       )}

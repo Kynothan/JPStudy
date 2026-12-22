@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { Kana } from '../data/kana'
 import { rowOf } from '../data/kana'
 import { accuracyOf, masteryOf, type KanaStat } from '../lib/progress'
-import { speak, stopSpeaking, useJaVoiceAvailable } from '../lib/audio'
+import { speak, useJaVoiceAvailable } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { StrokePlayer } from './StrokePlayer'
 import { cx } from './ui'
@@ -42,12 +42,6 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
       document.body.style.overflow = prevOverflow
     }
   }, [onClose])
-
-  // Lecture automatique du kana dès l'ouverture de la fiche
-  useEffect(() => {
-    speak(kana.kana)
-    return () => stopSpeaking()
-  }, [kana.kana])
 
   return (
     <div

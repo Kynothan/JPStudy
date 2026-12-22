@@ -15,8 +15,7 @@ export function Footer() {
           <p className="mt-3 text-[13px] leading-relaxed text-muted">{t.footer.tagline}</p>
         </div>
         <div className="text-[12px] leading-relaxed text-faint sm:max-w-xs sm:text-right">
-          <p>{t.footer.audioCredit}</p>
-          <p className="mt-1.5">
+          <p>
             {t.footer.strokesCredit}{' '}
             <a
               href="https://kanjivg.tagaini.net"

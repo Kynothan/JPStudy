@@ -287,7 +287,7 @@ export const fr = {
     buttonTitle: (name: string) => `Voix : ${name}`,
     panelAria: 'Réglages de la voix',
     title: 'Voix japonaise',
-    subtitle: "Voix et vitesse d'écoute",
+    subtitle: "Vitesse d'écoute",
     voiceLabel: 'Voix',
     speedLabel: 'Vitesse',
     slower: 'Plus lent',
@@ -308,7 +308,6 @@ export const fr = {
   footer: {
     tagline:
       'Apprendre les kana, un trait à la fois. Progression enregistrée dans votre navigateur.',
-    audioCredit: 'Audio : synthèse vocale du navigateur (ja-JP), voix et vitesse réglables.',
     strokesCredit: 'Tracés :',
     licence: 'CC BY-SA 3.0',
   },
@@ -596,7 +595,7 @@ export const en: Messages = {
     buttonTitle: (name: string) => `Voice: ${name}`,
     panelAria: 'Voice settings',
     title: 'Japanese voice',
-    subtitle: 'Listening voice and speed',
+    subtitle: 'Playback speed',
     voiceLabel: 'Voice',
     speedLabel: 'Speed',
     slower: 'Slower',
@@ -616,7 +615,6 @@ export const en: Messages = {
 
   footer: {
     tagline: 'Learn the kana, one stroke at a time. Progress is saved in your browser.',
-    audioCredit: 'Audio: browser speech synthesis (ja-JP), with adjustable voice and speed.',
     strokesCredit: 'Stroke data:',
     licence: 'CC BY-SA 3.0',
   },

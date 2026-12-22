@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { MAX_RATE, MIN_RATE, setRate, setVoiceURI, speak, useAudioState } from '../lib/audio'
+import { MAX_RATE, MIN_RATE, setRate, speak, useAudioState } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { SpeakerIcon, XIcon } from './Icons'
 import { cx } from './ui'
@@ -21,8 +21,6 @@ export function VoiceSettings() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const current = audio.voice
-  const hasNaturalVoice = audio.voices.some((v) => /natural|neural|google|online/i.test(v.name))
 
   return (
     <div className="relative shrink-0">
@@ -32,7 +30,7 @@ export function VoiceSettings() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={t.voice.buttonAria}
-        title={current ? t.voice.buttonTitle(current.name) : t.voice.buttonAria}
+        title={t.voice.buttonAria}
         className={cx(
           'grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] border transition-colors duration-150 sm:h-9 sm:w-9',
           open
@@ -66,37 +64,7 @@ export function VoiceSettings() {
               </button>
             </div>
 
-            {!audio.supported ? (
-              <p className="text-xs leading-relaxed text-muted">{t.voice.unsupported}</p>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <label htmlFor="voice-select" className="field-label mb-1.5 block">
-                    {t.voice.voiceLabel}
-                  </label>
-                  {audio.voices.length > 0 ? (
-                    <select
-                      id="voice-select"
-                      value={current?.voiceURI ?? ''}
-                      onChange={(e) => setVoiceURI(e.target.value)}
-                      className="w-full cursor-pointer rounded-[3px] border border-line bg-paper px-2.5 py-2 text-sm text-ink outline-none focus:border-ink"
-                    >
-                      {audio.voices.map((v) => (
-                        <option key={v.voiceURI} value={v.voiceURI}>
-                          {v.name.replace(/\s*-\s*Japanese.*$/i, '')}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <p className="border border-gold/40 bg-gold/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-gold">
-                      {t.voice.noJaVoice}
-                    </p>
-                  )}
-                  {audio.voices.length > 1 && (
-                    <p className="mt-1.5 text-[11px] text-faint">{t.voice.chooseBest}</p>
-                  )}
-                </div>
-
+            <div className="space-y-4">
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <label htmlFor="voice-rate" className="field-label">
@@ -146,17 +114,7 @@ export function VoiceSettings() {
                   </div>
                 </div>
 
-                {audio.voices.length > 0 && !hasNaturalVoice ? (
-                  <p className="border border-gold/40 bg-gold/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-gold">
-                    {t.voice.legacyWarning}
-                  </p>
-                ) : (
-                  <p className="border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
-                    {t.voice.naturalHint}
-                  </p>
-                )}
-              </div>
-            )}
+            </div>
           </div>
         </>
       )}
