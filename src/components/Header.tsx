@@ -90,8 +90,8 @@ export function Header({ route, onNavigate }: Props) {
           className="group flex shrink-0 cursor-pointer items-center gap-2.5 text-left"
           aria-label={t.nav.homeAria}
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[3px] bg-shu font-serif text-[17px] leading-none font-bold text-on-shu">
-            あ
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[3px] bg-shu font-serif text-[18px] leading-none font-bold text-on-shu">
+            学
           </span>
           <span className="hidden min-w-0 leading-tight min-[420px]:block">
             <span className="block font-serif text-[17px] font-semibold tracking-tight whitespace-nowrap text-ink">

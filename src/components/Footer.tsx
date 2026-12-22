@@ -12,8 +12,8 @@ export function Footer() {
       <div className="wrap grid gap-7 py-9 sm:grid-cols-[1fr_auto] sm:items-start">
         <div className="max-w-md">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-6 w-6 place-items-center rounded-[2px] bg-shu font-serif text-[12px] leading-none font-bold text-on-shu">
-              あ
+            <span className="grid h-6 w-6 place-items-center rounded-[2px] bg-shu font-serif text-[13px] leading-none font-bold text-on-shu">
+              学
             </span>
             <span className="font-serif text-base font-semibold tracking-tight text-ink">JPStudy</span>
           </div>
