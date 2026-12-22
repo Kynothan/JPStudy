@@ -192,9 +192,16 @@ export function KanaPage({ stats, onPractice, onGoPractice }: Props) {
         <div className="wrap py-6 sm:py-7">
           <div className="flex flex-col gap-4 border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[3px] border border-shu/40 bg-shu/[0.07] text-shu">
+              <a
+                href="https://ko-fi.com/kynothan"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.kanaPage.supportCta}
+                title={t.kanaPage.supportCta}
+                className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[3px] border border-shu/40 bg-shu/[0.07] text-shu transition-colors hover:bg-shu hover:text-on-shu"
+              >
                 <HeartIcon className="h-4 w-4" />
-              </span>
+              </a>
               <div>
                 <h2 className="font-serif text-base leading-tight font-semibold text-ink sm:text-lg">
                   {t.kanaPage.supportTitle}
