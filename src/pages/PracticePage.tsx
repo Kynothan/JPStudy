@@ -10,6 +10,7 @@ import {
   type RowId,
 } from '../data/kana'
 import { getStrokes } from '../data/strokes'
+import { kanaToRomaji } from '../lib/romaji'
 import { WORDS, WORD_THEMES, wordsOfScript, type Word } from '../data/words'
 import {
   buildQuestions,
@@ -353,7 +354,9 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
   useEffect(() => {
     if (stage !== 'playing' || !question) return
     const needsInput =
-      question.kind === 'kana' ? question.mode === 'kana-to-typing' : question.mode === 'word-to-typing'
+      question.kind === 'kana'
+        ? question.mode === 'kana-to-typing'
+        : question.mode === 'word-to-typing' || question.mode === 'romaji-to-kana-typing'
     if (needsInput) inputRef.current?.focus()
   }, [stage, question])
 
@@ -427,6 +430,8 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
   ): boolean => {
     if (stage !== 'playing' || !question || lockedRef.current) return false
     lockedRef.current = true
+    const active = document.activeElement
+    if (active instanceof HTMLInputElement) active.blur()
     const entry: Answer = { question, chosen, correct, typed: typedValue, helped }
     setOutcome(entry)
     setAnswers((prev) => [...prev, entry])
@@ -1194,6 +1199,20 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
     const optionList: Array<Kana | Word> = question.options
     const targetHasStrokes = question.kind === 'kana' && Boolean(getStrokes(question.target.kana))
     const wordDisplay = question.kind === 'word' ? question.target.kana : ''
+    const wordKanaSize = (k: string) =>
+      k.length >= 5
+        ? 'text-[2rem] sm:text-[2.6rem]'
+        : k.length > 2
+          ? 'text-[3.2rem] sm:text-[4.2rem]'
+          : k.length > 1
+            ? 'text-[4rem] sm:text-[5.2rem]'
+            : 'text-[5rem] sm:text-[6.5rem]'
+    const romajiSize = (r: string) =>
+      r.length > 9
+        ? 'text-3xl sm:text-4xl'
+        : r.length > 6
+          ? 'text-4xl sm:text-5xl'
+          : 'text-5xl sm:text-6xl'
     const keyboardHint = isMcq
       ? t.practice.keyboardHint
       : question.kind === 'kana'
@@ -1267,25 +1286,27 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                 t.practice.answeredWrong(typedValue || '—')
               )
             }
-            // Composition en kana : on retrouve le mot saisi pour en afficher le sens
-            const composed = WORDS.find((w) => w.script === q.script && w.kana === outcome.typed)
-            if (composed) {
-              return (
-                <span className="flex flex-col items-center gap-0.5">
-                  <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-                    <span>{t.practice.youAnswered}</span>
-                    <strong className="font-jp text-sm leading-none font-semibold text-ink">
-                      {composed.kana}
-                    </strong>
-                    <span className="font-serif">({composed.romaji})</span>
-                  </span>
+            // Composition en kana : phonétique de la réponse saisie (mot connu ou non)
+            const typedKana = outcome.typed ?? ''
+            if (!typedKana) return t.practice.answeredWrong('—')
+            const composed = WORDS.find((w) => w.script === q.script && w.kana === typedKana)
+            const phonetic = composed ? composed.romaji : kanaToRomaji(typedKana)
+            return (
+              <span className="flex flex-col items-center gap-0.5">
+                <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+                  <span>{t.practice.youAnswered}</span>
+                  <strong className="font-jp text-sm leading-none font-semibold text-ink">
+                    {typedKana}
+                  </strong>
+                  {phonetic && <span className="font-serif">({phonetic})</span>}
+                </span>
+                {composed && (
                   <span className="text-[11px] leading-snug text-faint">
                     {t.practice.wordMeaningLine(composed.emoji, lang === 'fr' ? composed.fr : composed.en)}
                   </span>
-                </span>
-              )
-            }
-            return t.practice.answeredWrong(outcome.typed || '—')
+                )}
+              </span>
+            )
           })()
         : null
 
@@ -1396,7 +1417,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             {/* Retrouver le kana (le son est joué automatiquement) */}
             {question.kind === 'kana' && question.mode === 'romaji-to-kana' && (
               <div className="flex min-h-44 flex-col items-center justify-center gap-4 py-6">
-                <span className="font-serif text-5xl leading-none font-medium text-ink sm:text-6xl">
+                <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
                   {question.target.romaji}
                 </span>
                 <button
@@ -1539,14 +1560,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             {question.kind === 'word' && question.mode === 'word-to-romaji' && (
               <div className="flex min-h-44 items-center justify-center py-6">
                 <span
-                  className={cx(
-                    'font-jp leading-none font-medium text-ink',
-                    wordDisplay.length > 2
-                      ? 'text-[3.2rem] sm:text-[4.2rem]'
-                      : wordDisplay.length > 1
-                        ? 'text-[4rem] sm:text-[5.2rem]'
-                        : 'text-[5rem] sm:text-[6.5rem]',
-                  )}
+                  className={cx('font-jp leading-none font-medium text-ink', wordKanaSize(wordDisplay))}
                 >
                   {wordDisplay}
                 </span>
@@ -1556,7 +1570,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             {/* Retrouver un mot (le son est joué automatiquement) */}
             {question.kind === 'word' && question.mode === 'romaji-to-word' && (
               <div className="flex min-h-44 flex-col items-center justify-center gap-3 py-6">
-                <span className="font-serif text-5xl leading-none font-medium text-ink sm:text-6xl">
+                <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
                   {question.target.romaji}
                 </span>
                 <button
@@ -1591,14 +1605,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
               <div className="py-5">
                 <div className="flex min-h-40 items-center justify-center">
                   <span
-                    className={cx(
-                      'font-jp leading-none font-medium text-ink',
-                      wordDisplay.length > 2
-                        ? 'text-[3.2rem] sm:text-[4.2rem]'
-                        : wordDisplay.length > 1
-                          ? 'text-[4rem] sm:text-[5.2rem]'
-                          : 'text-[5rem] sm:text-[6.5rem]',
-                    )}
+                    className={cx('font-jp leading-none font-medium text-ink', wordKanaSize(wordDisplay))}
                   >
                     {wordDisplay}
                   </span>
@@ -1636,28 +1643,37 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             {question.kind === 'word' && question.mode === 'romaji-to-kana-typing' && (
               <div className="py-5">
                 <div className="flex min-h-24 flex-col items-center justify-center gap-1.5">
-                  <span className="font-serif text-5xl leading-none font-medium text-ink sm:text-6xl">
+                  <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
                     {question.target.romaji}
                   </span>
                 </div>
 
                 <div className="mx-auto mt-4 w-full max-w-sm">
-                  <div
-                    role="status"
+                  <input
+                    value={typed}
+                    onChange={(e) => {
+                      if (lockedRef.current) return
+                      setTyped(e.target.value.slice(0, 12))
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      // Pendant la composition IME (clavier japonais), Entrée valide la conversion, pas la réponse
+                      const composing = e.nativeEvent.isComposing || e.keyCode === 229
+                      if (composing) return
+                      e.preventDefault()
+                      submitCompose()
+                    }}
+                    ref={inputRef}
+                    disabled={answered}
+                    lang="ja"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t.practice.composeEmpty}
                     aria-label={t.practice.composeAria}
-                    className={cx(
-                      'flex min-h-[3.6rem] items-center justify-center rounded-[3px] border border-line-strong bg-paper px-4 py-2 font-jp text-3xl leading-none tracking-wide text-ink',
-                      answered && 'opacity-60',
-                    )}
-                  >
-                    {typed ? (
-                      typed
-                    ) : (
-                      <span className="font-sans text-sm tracking-normal text-faint">
-                        {t.practice.composeEmpty}
-                      </span>
-                    )}
-                  </div>
+                    className="min-h-[3.6rem] w-full rounded-[3px] border border-line-strong bg-paper px-4 py-2 text-center font-jp text-3xl leading-none tracking-wide text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal placeholder:text-faint focus:border-ink disabled:opacity-60"
+                  />
                   {!answered && (
                     <>
                       <div className="mt-2 flex items-center justify-center gap-2">
@@ -1713,6 +1729,23 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                                 )}
                               </div>
                             ))}
+                          <div className="grid grid-cols-5 gap-1">
+                            <span aria-hidden="true" />
+                            {(question.script === 'katakana' ? ['ャ', 'ュ', 'ョ'] : ['ゃ', 'ゅ', 'ょ']).map(
+                              (sm) => (
+                                <button
+                                  key={sm}
+                                  type="button"
+                                  onClick={() => appendKana(sm)}
+                                  aria-label={t.practice.composeKeyAria(sm)}
+                                  className="grid h-10 cursor-pointer place-items-center rounded-[3px] font-jp text-base leading-none text-ink-soft transition-colors hover:bg-ink hover:text-paper active:scale-95"
+                                >
+                                  {sm}
+                                </button>
+                              ),
+                            )}
+                            <span aria-hidden="true" />
+                          </div>
                           {question.script === 'katakana' && (
                             <div className="grid grid-cols-5 gap-1">
                               <button
@@ -1767,7 +1800,14 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                     </span>
                     {(question.kind === 'word' && question.mode === 'word-to-romaji') ||
                     (question.kind === 'kana' && question.mode === 'kana-to-romaji') ? (
-                      <span className="text-xl font-medium sm:text-2xl">{opt.romaji}</span>
+                      <span
+                        className={cx(
+                          'font-medium',
+                          opt.romaji.length > 8 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl',
+                        )}
+                      >
+                        {opt.romaji}
+                      </span>
                     ) : (
                       <span
                         className={cx('font-jp leading-none', optKana.length > 1 ? 'text-3xl' : 'text-3xl sm:text-4xl')}
@@ -1827,9 +1867,11 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                       className={cx(
                         'font-serif leading-none font-medium text-ink',
                         question.kind === 'word'
-                          ? wordDisplay.length > 2
-                            ? 'text-3xl'
-                            : 'text-4xl'
+                          ? wordDisplay.length >= 5
+                            ? 'text-2xl'
+                            : wordDisplay.length > 2
+                              ? 'text-3xl'
+                              : 'text-4xl'
                           : question.target.kana.length > 1
                             ? 'text-4xl'
                             : 'text-5xl',
@@ -1837,7 +1879,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                     >
                       {question.kind === 'word' ? wordDisplay : question.target.kana}
                     </span>
-                    <span className="font-serif text-2xl text-muted">{question.target.romaji}</span>
+                    <span className="font-serif text-2xl text-muted">({question.target.romaji})</span>
                   </p>
                   {question.kind === 'word' && (
                     <p className="mt-1.5 text-sm text-muted">
@@ -1958,9 +2000,12 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
         )
       }
       const composed = WORDS.find((w) => w.script === q.script && w.kana === m.typed)
-      return t.practice.answeredWrong(
-        composed ? `${composed.kana} (${composed.romaji}) · ${meaningOf(composed)}` : (m.typed ?? '—'),
-      )
+      if (composed) {
+        return t.practice.answeredWrong(`${composed.kana} (${composed.romaji}) · ${meaningOf(composed)}`)
+      }
+      const typedKana = m.typed ?? '—'
+      const phonetic = m.typed ? kanaToRomaji(m.typed) : ''
+      return t.practice.answeredWrong(phonetic ? `${typedKana} (${phonetic})` : typedKana)
     }
 
     doneScreen = (

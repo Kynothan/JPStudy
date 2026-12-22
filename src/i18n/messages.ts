@@ -256,9 +256,9 @@ export const fr = {
     } as Record<WordPracticeMode, { label: string; hint: string; prompt: string }>,
     drawNeedsStrokesHint:
       "Le dessin compare les traits : cochez au moins une série de base ou voisée (les combinaisons n'ont pas de tracé propre).",
-    keyboardHintCompose: 'Touchez les kana pour composer le mot, puis validez.',
+    keyboardHintCompose: 'Touchez les kana ou tapez au clavier japonais, puis validez.',
     composeAria: 'Votre réponse en kana',
-    composeEmpty: 'Touchez les kana ci-dessous',
+    composeEmpty: 'Touchez les kana ou tapez ici',
     composeBackspace: 'Effacer le dernier kana',
     composeClear: 'Tout effacer',
     composeValidate: 'Valider',
@@ -690,9 +690,9 @@ export const en: Messages = {
     },
     drawNeedsStrokesHint:
       'Drawing compares strokes: tick at least one basic or voiced row (combinations have no stroke order of their own).',
-    keyboardHintCompose: 'Tap the kana to build the word, then check.',
+    keyboardHintCompose: 'Tap the kana or type with your Japanese keyboard, then check.',
     composeAria: 'Your answer in kana',
-    composeEmpty: 'Tap the kana below',
+    composeEmpty: 'Tap the kana or type here',
     composeBackspace: 'Erase the last kana',
     composeClear: 'Clear all',
     composeValidate: 'Check',

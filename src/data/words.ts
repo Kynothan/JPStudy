@@ -48,6 +48,8 @@ const HIRAGANA_WORDS: Word[] = [
   { id: 'mochi', kana: 'もち', script: 'hiragana', romaji: 'mochi', fr: 'mochi (gâteau de riz)', en: 'mochi (rice cake)', emoji: '🍡', theme: 'food' },
   { id: 'nashi', kana: 'なし', script: 'hiragana', romaji: 'nashi', fr: 'poire', en: 'pear', emoji: '🍐', theme: 'food' },
   { id: 'mame', kana: 'まめ', script: 'hiragana', romaji: 'mame', fr: 'haricot', en: 'bean', emoji: '🫘', theme: 'food' },
+  { id: 'gohan', kana: 'ごはん', script: 'hiragana', romaji: 'gohan', fr: 'riz (cuit)', en: 'rice', emoji: '🍚', theme: 'food' },
+  { id: 'ocha', kana: 'おちゃ', script: 'hiragana', romaji: 'ocha', fr: 'thé', en: 'tea', emoji: '🍵', theme: 'food' },
   // Nature
   { id: 'yama', kana: 'やま', script: 'hiragana', romaji: 'yama', fr: 'montagne', en: 'mountain', emoji: '⛰️', theme: 'nature' },
   { id: 'kawa', kana: 'かわ', script: 'hiragana', romaji: 'kawa', fr: 'rivière', en: 'river', emoji: '🏞️', theme: 'nature' },
@@ -55,6 +57,7 @@ const HIRAGANA_WORDS: Word[] = [
   { id: 'umi', kana: 'うみ', script: 'hiragana', romaji: 'umi', fr: 'mer', en: 'sea', emoji: '🌊', theme: 'nature' },
   { id: 'hana', kana: 'はな', script: 'hiragana', romaji: 'hana', fr: 'fleur', en: 'flower', emoji: '🌸', theme: 'nature' },
   { id: 'tsuki', kana: 'つき', script: 'hiragana', romaji: 'tsuki', fr: 'lune', en: 'moon', emoji: '🌙', theme: 'nature' },
+  { id: 'mizu', kana: 'みず', script: 'hiragana', romaji: 'mizu', fr: 'eau', en: 'water', emoji: '💧', theme: 'nature' },
   // Quotidien
   { id: 'hon', kana: 'ほん', script: 'hiragana', romaji: 'hon', fr: 'livre', en: 'book', emoji: '📖', theme: 'life' },
   { id: 'ie', kana: 'いえ', script: 'hiragana', romaji: 'ie', fr: 'maison', en: 'house', emoji: '🏠', theme: 'life' },
@@ -62,6 +65,7 @@ const HIRAGANA_WORDS: Word[] = [
   { id: 'kasa', kana: 'かさ', script: 'hiragana', romaji: 'kasa', fr: 'parapluie', en: 'umbrella', emoji: '☂️', theme: 'life' },
   { id: 'tokei', kana: 'とけい', script: 'hiragana', romaji: 'tokei', fr: 'horloge', en: 'clock', emoji: '🕐', theme: 'life' },
   { id: 'me', kana: 'め', script: 'hiragana', romaji: 'me', fr: 'œil', en: 'eye', emoji: '👁️', theme: 'life' },
+  { id: 'kudasai', kana: 'ください', script: 'hiragana', romaji: 'kudasai', fr: "s'il vous plaît", en: 'please', emoji: '🙏', theme: 'life' },
 ]
 
 /**
