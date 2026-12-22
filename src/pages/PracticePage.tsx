@@ -2053,31 +2053,39 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                 </h2>
                 <ul className="max-h-80 divide-y divide-line overflow-y-auto pr-1">
                   {mistakes.map((m, i) => (
-                    <li key={`${m.question.key}-${i}`} className="flex items-center gap-3 py-2.5">
-                      <span className="font-jp text-2xl leading-none text-ink">
-                        {m.question.target.kana}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-ink">
-                          {m.question.target.romaji}
-                          {m.question.kind === 'word' && (
-                            <span className="ml-1.5 font-normal text-muted">
-                              {t.practice.wordMeaningLine(
-                                m.question.target.emoji,
-                                lang === 'fr' ? m.question.target.fr : m.question.target.en,
-                              )}
-                            </span>
-                          )}
-                        </p>
-                        <p className="truncate text-[11px] text-faint">{mistakeLine(m)}</p>
-                      </div>
+                    <li key={`${m.question.key}-${i}`}>
                       <button
                         type="button"
                         onClick={() => speak(m.question.target.kana)}
-                        className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
                         aria-label={t.voice.testAria(m.question.target.kana)}
+                        title={t.voice.testAria(m.question.target.kana)}
+                        className="group flex w-full cursor-pointer items-center gap-3 py-2.5 text-left transition-colors hover:bg-ink/[0.04]"
                       >
-                        <SpeakerIcon className="h-4 w-4" />
+                        <span className="shrink-0 font-jp text-2xl leading-none text-ink">
+                          {m.question.target.kana}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm leading-snug font-medium break-words text-ink">
+                            {m.question.target.romaji}
+                            {m.question.kind === 'word' && (
+                              <span className="ml-1.5 font-normal text-muted">
+                                {t.practice.wordMeaningLine(
+                                  m.question.target.emoji,
+                                  lang === 'fr' ? m.question.target.fr : m.question.target.en,
+                                )}
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] leading-snug break-words text-faint">
+                            {mistakeLine(m)}
+                          </span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] text-muted transition-colors group-hover:bg-ink group-hover:text-paper"
+                        >
+                          <SpeakerIcon className="h-4 w-4" />
+                        </span>
                       </button>
                     </li>
                   ))}

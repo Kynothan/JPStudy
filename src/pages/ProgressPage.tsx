@@ -291,30 +291,38 @@ export function ProgressPage({ stats, onReset, onGoPractice }: Props) {
           ) : (
             <ul className="divide-y divide-line">
               {weak.map(({ id, kana, romaji, meaning, accuracy, seen }) => (
-                <li key={id} className="flex items-center gap-3 py-2.5">
-                  <span className="font-jp text-2xl leading-none text-ink">{kana}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-ink">
-                      {romaji}
-                      {meaning && <span className="ml-1.5 font-normal text-muted">{meaning}</span>}
-                    </p>
-                    <p className="text-[11px] text-faint">{t.progressPage.weakAnswers(seen)}</p>
-                  </div>
-                  <span
-                    className={cx(
-                      'rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
-                      accuracy < 50 ? 'border-shu/40 text-shu' : 'border-gold/40 text-gold',
-                    )}
-                  >
-                    {accuracy} %
-                  </span>
+                <li key={id}>
                   <button
                     type="button"
                     onClick={() => speak(kana)}
                     aria-label={t.voice.testAria(kana)}
-                    className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                    title={t.voice.testAria(kana)}
+                    className="group flex w-full cursor-pointer items-center gap-3 py-2.5 text-left transition-colors hover:bg-ink/[0.04]"
                   >
-                    <SpeakerIcon className="h-4 w-4" />
+                    <span className="shrink-0 font-jp text-2xl leading-none text-ink">{kana}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm leading-snug font-medium break-words text-ink">
+                        {romaji}
+                        {meaning && <span className="ml-1.5 font-normal text-muted">{meaning}</span>}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-faint">
+                        {t.progressPage.weakAnswers(seen)}
+                      </span>
+                    </span>
+                    <span
+                      className={cx(
+                        'shrink-0 rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
+                        accuracy < 50 ? 'border-shu/40 text-shu' : 'border-gold/40 text-gold',
+                      )}
+                    >
+                      {accuracy} %
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] text-muted transition-colors group-hover:bg-ink group-hover:text-paper"
+                    >
+                      <SpeakerIcon className="h-4 w-4" />
+                    </span>
                   </button>
                 </li>
               ))}
