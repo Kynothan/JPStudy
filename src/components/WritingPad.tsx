@@ -10,6 +10,8 @@ interface Props {
   ariaLabel?: string
   /** Appelé à chaque changement du nombre de traits dessinés */
   onStrokesChange?: (count: number) => void
+  /** Appelé à la fin d'un trait ; renvoyer false pour rejeter le trait (il est retiré) */
+  onStrokeEnd?: (points: { nx: number; ny: number }[]) => boolean | void
 }
 
 export interface WritingPadHandle {
@@ -34,7 +36,7 @@ function strokeWidth(stroke: Stroke, canvasWidth: number): number {
 
 /** Zone de tracé libre : un canvas transparent par-dessus un modèle en filigrane. */
 export const WritingPad = forwardRef<WritingPadHandle, Props>(function WritingPad(
-  { kana, showGuide, ariaLabel, onStrokesChange },
+  { kana, showGuide, ariaLabel, onStrokesChange, onStrokeEnd },
   ref,
 ) {
   const { t } = useI18n()
@@ -182,6 +184,7 @@ export const WritingPad = forwardRef<WritingPadHandle, Props>(function WritingPa
 
   const onPointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return
+    const finished = currentRef.current
     drawingRef.current = false
     currentRef.current = null
     try {
@@ -190,6 +193,14 @@ export const WritingPad = forwardRef<WritingPadHandle, Props>(function WritingPa
       }
     } catch {
       // ignoré
+    }
+    if (!finished || !onStrokeEnd) return
+    // Rejet (trait qui ne correspond pas au trait attendu) : on retire le trait
+    const accepted = onStrokeEnd(finished.points)
+    if (accepted === false) {
+      strokesRef.current = strokesRef.current.filter((s) => s !== finished)
+      redraw()
+      setCount(strokesRef.current.length)
     }
   }
 

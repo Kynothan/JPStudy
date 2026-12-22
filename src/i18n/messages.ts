@@ -171,7 +171,7 @@ export const fr = {
       },
       'romaji-to-drawing': {
         label: 'Dessiner le kana',
-        hint: "Une lecture s'affiche : dessinez le kana, puis vérifiez votre tracé.",
+        hint: "Une lecture s'affiche : dessinez le kana trait par trait (chaque trait est vérifié).",
         prompt: 'Dessinez le kana correspondant',
       },
     } as Record<QuizMode, { label: string; hint: string; prompt: string }>,
@@ -193,7 +193,7 @@ export const fr = {
     keyboardHint: 'Touches 1–4 pour répondre, Entrée pour continuer.',
     clickHint: 'Cliquez n’importe où (ou Entrée) pour continuer.',
     keyboardHintTyping: 'Entrée pour valider, puis Entrée pour continuer.',
-    keyboardHintDraw: 'Dessinez le kana, validez, puis dites s’il est juste.',
+    keyboardHintDraw: 'Dessinez le kana trait par trait : chaque trait est vérifié automatiquement.',
     listenAria: 'Écouter le son',
     goodAnswer: 'Bonne réponse !',
     correctWas: 'La bonne réponse était',
@@ -213,6 +213,9 @@ export const fr = {
     drawAria: 'Zone de dessin pour votre réponse',
     drawClear: 'Effacer',
     drawCheck: 'Valider',
+    drawProgress: (done: number, total: number) =>
+      `${done} / ${total} trait${total > 1 ? 's' : ''} validé${total > 1 ? 's' : ''}`,
+    drawWrongStroke: "Ce n'est pas le bon trait : le trait attendu est indiqué en pointillés.",
     done: {
       sessionDone: 'Session terminée',
       perfect: 'Parfait, aucun faux pas ! 完璧',
@@ -475,7 +478,7 @@ export const en: Messages = {
       },
       'romaji-to-drawing': {
         label: 'Draw the kana',
-        hint: 'A reading appears: draw the kana, then check your drawing.',
+        hint: 'A reading appears: draw the kana stroke by stroke (each stroke is checked).',
         prompt: 'Draw the kana for this reading',
       },
     } as Record<QuizMode, { label: string; hint: string; prompt: string }>,
@@ -495,7 +498,7 @@ export const en: Messages = {
     keyboardHint: 'Press 1–4 to answer, Enter to continue.',
     clickHint: 'Click anywhere (or press Enter) to continue.',
     keyboardHintTyping: 'Enter to check, then Enter to continue.',
-    keyboardHintDraw: 'Draw the kana, check it, then say whether you got it right.',
+    keyboardHintDraw: 'Draw the kana stroke by stroke: each stroke is checked automatically.',
     listenAria: 'Play the sound',
     goodAnswer: 'Correct!',
     correctWas: 'The right answer was',
@@ -515,6 +518,9 @@ export const en: Messages = {
     drawAria: 'Drawing area for your answer',
     drawClear: 'Clear',
     drawCheck: 'Check',
+    drawProgress: (done: number, total: number) =>
+      `${done} / ${total} stroke${total > 1 ? 's' : ''} checked`,
+    drawWrongStroke: 'That is not the right stroke: the expected one is shown dashed.',
     done: {
       sessionDone: 'Session complete',
       perfect: 'Perfect — no slips! 完璧',

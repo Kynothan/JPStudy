@@ -13,6 +13,7 @@ import {
 import { speak, stopSpeaking, useJaVoiceAvailable } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { WritingPad, type WritingPadHandle } from '../components/WritingPad'
+import { getReferenceStrokes, getReferenceSVG, strokeMatchesReference } from '../lib/strokeCheck'
 import { StrokePlayer } from '../components/StrokePlayer'
 import { cx } from '../components/ui'
 import {
@@ -154,18 +155,28 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
   const [answers, setAnswers] = useState<Answer[]>([])
   const [typed, setTyped] = useState('')
   const [drawStrokes, setDrawStrokes] = useState(0)
-  const [drawRevealed, setDrawRevealed] = useState(false)
+  const [drawValidated, setDrawValidated] = useState(0)
+  const [drawHint, setDrawHint] = useState(false)
   const [showWriting, setShowWriting] = useState(false)
   const lockedRef = useRef(false)
   /** Autorise le passage à la question suivante par clic (désarmé pendant le clic qui a répondu) */
   const advanceArmedRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const drawRef = useRef<WritingPadHandle>(null)
+  const drawValidatedRef = useRef(0)
   const writingPanelRef = useRef<HTMLDivElement>(null)
   const jaVoice = useJaVoiceAvailable()
 
   const pool = useMemo(() => getPool(config), [config])
   const question = stage === 'playing' && session ? session.questions[index] : undefined
+  const drawRefStrokes = useMemo(
+    () => (question && question.mode === 'romaji-to-drawing' ? getReferenceStrokes(question.target.kana) : []),
+    [question],
+  )
+  const drawRefSvg = useMemo(
+    () => (question && question.mode === 'romaji-to-drawing' ? getReferenceSVG(question.target.kana) : null),
+    [question],
+  )
 
   useEffect(() => {
     return () => {
@@ -211,7 +222,9 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     setOutcome(null)
     setTyped('')
     setDrawStrokes(0)
-    setDrawRevealed(false)
+    drawValidatedRef.current = 0
+    setDrawValidated(0)
+    setDrawHint(false)
     setShowWriting(false)
   }
 
@@ -277,6 +290,31 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     if (record(null, ok, value)) speak((matched ?? question.target).kana)
   }
 
+  // Dessin : chaque trait est comparé au trait de référence attendu. Accepté, il
+  // reste ; refusé, il est retiré et le trait attendu s'affiche en pointillés.
+  const handleDrawStroke = (points: { nx: number; ny: number }[]): boolean => {
+    if (lockedRef.current || !question) return false
+    const ref = drawRefStrokes[drawValidatedRef.current]
+    if (!ref) return false
+    if (strokeMatchesReference(points, ref)) {
+      const next = drawValidatedRef.current + 1
+      drawValidatedRef.current = next
+      setDrawValidated(next)
+      setDrawHint(false)
+      return true
+    }
+    setDrawHint(true)
+    return false
+  }
+
+  // Tous les traits validés → bonne réponse automatique (pas d'auto-évaluation)
+  useEffect(() => {
+    if (stage !== 'playing' || !question || question.mode !== 'romaji-to-drawing') return
+    if (drawRefStrokes.length > 0 && drawValidated >= drawRefStrokes.length) {
+      record(null, true)
+    }
+  })
+
   const quit = () => {
     stopSpeaking()
     resetQuestionState()
@@ -294,7 +332,6 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
       quit()
       return
     }
-    setDrawRevealed(false)
     setStage('done')
   }
 
@@ -734,7 +771,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
               </div>
             )}
 
-            {/* Dessiner le kana */}
+            {/* Dessiner le kana : chaque trait est vérifié automatiquement */}
             {question.mode === 'romaji-to-drawing' && (
               <div className="py-2">
                 <div className="flex items-center justify-center gap-4 pb-3">
@@ -752,82 +789,61 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   </button>
                 </div>
 
-                <div
-                  className={cx(
-                    'mx-auto grid w-full gap-4',
-                    drawRevealed
-                      ? 'max-w-[450px] grid-cols-1 items-center sm:grid-cols-2'
-                      : 'max-w-[230px]',
-                  )}
-                >
-                  <div
-                    className={cx(
-                      'mx-auto w-full transition-opacity',
-                      drawRevealed && 'pointer-events-none max-w-[205px] opacity-55',
-                    )}
-                  >
-                    <WritingPad
-                      key={question.key}
-                      ref={drawRef}
-                      kana={question.key}
-                      showGuide={false}
-                      ariaLabel={t.quiz.drawAria}
-                      onStrokesChange={setDrawStrokes}
-                    />
-                  </div>
-                  {drawRevealed && (
-                    <div className="flex flex-col items-center gap-2">
-                      <span className="font-serif text-[5.5rem] leading-none font-medium text-ink">
-                        {question.target.kana}
-                      </span>
-                      <span className="font-serif text-lg text-muted">{question.target.romaji}</span>
-                      {!answered && (
-                        <div className="mt-1">
-                          <p className="mb-2.5 text-sm text-muted">{t.quiz.selfCheck}</p>
-                          <div className="flex justify-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => record(null, true)}
-                              className="btn btn-outline btn-sm"
-                            >
-                              <CheckIcon className="h-4 w-4 text-jade" />
-                              {t.quiz.selfYes}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => record(null, false)}
-                              className="btn btn-outline btn-sm"
-                            >
-                              <XIcon className="h-4 w-4 text-shu" />
-                              {t.quiz.selfNo}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                <div className="relative mx-auto w-full max-w-[230px]">
+                  <WritingPad
+                    key={question.key}
+                    ref={drawRef}
+                    kana={question.key}
+                    showGuide={false}
+                    ariaLabel={t.quiz.drawAria}
+                    onStrokesChange={setDrawStrokes}
+                    onStrokeEnd={handleDrawStroke}
+                  />
+                  {drawHint && drawRefSvg && !answered && (
+                    <svg
+                      viewBox={drawRefSvg.vb}
+                      className="pointer-events-none absolute inset-0 h-full w-full text-shu/50"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d={drawRefSvg.strokes[drawValidated] ?? ''}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        strokeDasharray="5 6"
+                      />
+                    </svg>
                   )}
                 </div>
-                {!drawRevealed && (
-                  <div className="mt-3 flex items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => drawRef.current?.clear()}
-                      disabled={drawStrokes === 0 || answered}
-                      className="btn btn-ghost btn-sm"
-                    >
-                      <TrashIcon className="h-3.5 w-3.5" />
-                      {t.quiz.drawClear}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDrawRevealed(true)}
-                      disabled={drawStrokes === 0 || answered}
-                      className="btn btn-primary btn-sm"
-                    >
-                      {t.quiz.drawCheck}
-                    </button>
-                  </div>
-                )}
+
+                <div className="mt-3 flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      drawRef.current?.clear()
+                      drawValidatedRef.current = 0
+                      setDrawValidated(0)
+                      setDrawHint(false)
+                      setDrawStrokes(0)
+                    }}
+                    disabled={(drawStrokes === 0 && drawValidated === 0) || answered}
+                    className="btn btn-ghost btn-sm"
+                  >
+                    <TrashIcon className="h-3.5 w-3.5" />
+                    {t.quiz.drawClear}
+                  </button>
+                </div>
+                <p
+                  className={cx(
+                    'mt-1.5 text-center text-xs leading-relaxed',
+                    drawHint ? 'text-shu' : 'text-muted',
+                  )}
+                >
+                  {drawHint
+                    ? t.quiz.drawWrongStroke
+                    : t.quiz.drawProgress(drawValidated, drawRefStrokes.length)}
+                </p>
               </div>
             )}
           </div>
@@ -885,87 +901,99 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
         </p>
         </div>
 
-        {/* Écran de retour après la réponse : en premier plan, fond légèrement grisé */}
+        {/* Écran de retour après la réponse : docké en bas, fenêtre légèrement teintée */}
         {answered && outcome && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
-            className="fixed inset-0 z-[70] flex overflow-y-auto overscroll-contain bg-black/35 p-4 backdrop-blur-[1px]"
-          >
+          <>
             <div
+              aria-hidden="true"
               className={cx(
-                'animate-fade-in relative m-auto w-full max-w-sm border bg-paper px-6 py-7 text-center shadow-[0_24px_80px_rgba(0,0,0,0.35)]',
-                wasCorrect ? 'border-jade/60' : 'border-shu/60',
+                'pointer-events-none fixed inset-0 z-[68] backdrop-blur-[1px]',
+                wasCorrect ? 'bg-jade/25' : 'bg-shu/25',
               )}
+            />
+            <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[69] bg-black/25" />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
+              className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain"
             >
-              <span
-                className={cx(
-                  'mx-auto grid h-11 w-11 place-items-center rounded-full',
-                  wasCorrect ? 'bg-jade/[0.12] text-jade' : 'bg-shu/[0.12] text-shu',
-                )}
-              >
-                {wasCorrect ? <CheckIcon className="h-6 w-6" /> : <XIcon className="h-6 w-6" />}
-              </span>
-              <p className={cx('mt-3 text-sm font-medium', wasCorrect ? 'text-jade' : 'text-shu')}>
-                {wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
-              </p>
-              <p className="mt-2 flex items-baseline justify-center gap-2.5">
-                <span className="font-serif text-6xl leading-none font-medium text-ink">
-                  {question.target.kana}
-                </span>
-                <span className="font-serif text-2xl text-muted">{question.target.romaji}</span>
-              </p>
-              {!wasCorrect && wrongAnswer && (
-                <p className="mt-3 text-sm leading-relaxed text-muted">{wrongAnswer}</p>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  data-advance-ignore="true"
-                  onClick={() => speak(question.target.kana)}
-                  className="btn btn-outline btn-sm"
-                  aria-label={t.quiz.listenAnswerAria}
-                  title={t.quiz.listenAnswerAria}
-                >
-                  <SpeakerIcon className="h-4 w-4" />
-                  {t.quiz.listenAnswer}
-                </button>
-                <button
-                  type="button"
-                  data-advance-ignore="true"
-                  onClick={() => setShowWriting((v) => !v)}
-                  aria-pressed={showWriting}
-                  className={cx('btn btn-sm cursor-pointer', showWriting ? 'btn-primary' : 'btn-outline')}
-                  aria-label={t.quiz.showWritingAria}
-                  title={t.quiz.showWritingAria}
-                >
-                  <PenIcon className="h-4 w-4" />
-                  {t.quiz.showWriting}
-                </button>
-              </div>
-
-              {showWriting && (
+              <div className="flex min-h-full flex-col justify-end p-0 sm:p-4">
                 <div
-                  ref={writingPanelRef}
-                  className="mt-5 border-t border-line pt-4"
-                  data-advance-ignore="true"
+                  className={cx(
+                    'animate-fade-in relative mx-auto w-full max-w-md border-t bg-paper px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center shadow-[0_-14px_50px_rgba(0,0,0,0.35)] sm:mb-1 sm:rounded-[3px] sm:border sm:border-b sm:pb-5',
+                    wasCorrect ? 'border-jade/60' : 'border-shu/60',
+                  )}
                 >
-                  <div className="mx-auto w-full max-w-[200px]">
-                    <StrokePlayer
-                      key={question.key}
-                      kana={question.target.kana}
-                      autoPlay
-                      accent={question.target.script === 'hiragana' ? 'shu' : 'ai'}
-                    />
-                  </div>
-                </div>
-              )}
+                  <span
+                    className={cx(
+                      'mx-auto grid h-10 w-10 place-items-center rounded-full',
+                      wasCorrect ? 'bg-jade/[0.12] text-jade' : 'bg-shu/[0.12] text-shu',
+                    )}
+                  >
+                    {wasCorrect ? <CheckIcon className="h-5 w-5" /> : <XIcon className="h-5 w-5" />}
+                  </span>
+                  <p className={cx('mt-2.5 text-sm font-medium', wasCorrect ? 'text-jade' : 'text-shu')}>
+                    {wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
+                  </p>
+                  <p className="mt-1.5 flex items-baseline justify-center gap-2.5">
+                    <span className="font-serif text-5xl leading-none font-medium text-ink">
+                      {question.target.kana}
+                    </span>
+                    <span className="font-serif text-2xl text-muted">{question.target.romaji}</span>
+                  </p>
+                  {!wasCorrect && wrongAnswer && (
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{wrongAnswer}</p>
+                  )}
 
-              <p className="mt-5 text-xs text-faint">{t.quiz.clickHint}</p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      data-advance-ignore="true"
+                      onClick={() => speak(question.target.kana)}
+                      className="btn btn-outline btn-sm"
+                      aria-label={t.quiz.listenAnswerAria}
+                      title={t.quiz.listenAnswerAria}
+                    >
+                      <SpeakerIcon className="h-4 w-4" />
+                      {t.quiz.listenAnswer}
+                    </button>
+                    <button
+                      type="button"
+                      data-advance-ignore="true"
+                      onClick={() => setShowWriting((v) => !v)}
+                      aria-pressed={showWriting}
+                      className={cx('btn btn-sm cursor-pointer', showWriting ? 'btn-primary' : 'btn-outline')}
+                      aria-label={t.quiz.showWritingAria}
+                      title={t.quiz.showWritingAria}
+                    >
+                      <PenIcon className="h-4 w-4" />
+                      {t.quiz.showWriting}
+                    </button>
+                  </div>
+
+                  {showWriting && (
+                    <div
+                      ref={writingPanelRef}
+                      className="mt-4 border-t border-line pt-4"
+                      data-advance-ignore="true"
+                    >
+                      <div className="mx-auto w-full max-w-[190px]">
+                        <StrokePlayer
+                          key={question.key}
+                          kana={question.target.kana}
+                          autoPlay
+                          accent={question.target.script === 'hiragana' ? 'shu' : 'ai'}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="mt-4 text-xs text-faint">{t.quiz.clickHint}</p>
+                </div>
+              </div>
             </div>
-          </div>
+          </>
         )}
       </>
     )
