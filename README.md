@@ -1,0 +1,76 @@
+# JPStudy — 日本語を学ぼう
+
+Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらがな) et les 46 **katakana** (カタカナ). On peut les lire, les écouter, apprendre à les écrire et s'entraîner avec des quiz.
+
+> Site en production : https://kynothan.github.io/JPStudy/
+
+## Fonctionnalités
+
+- **Tableaux gojūon interactifs** — hiragana et katakana, organisés par séries (voyelles, K, S, T, N, H, M, Y, R, W, ん). Clic sur un kana → fiche détaillée.
+- **Audio** — prononciation de chaque kana et de chaque série via la synthèse vocale `ja-JP` du navigateur (aucun fichier audio à héberger).
+- **Ordre des traits animé** — tracés SVG issus de [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0), avec lecture automatique, trait par trait.
+- **Entraînement à l'écriture** — case de tracé au doigt ou à la souris (canvas) avec modèle en filigrane masquable.
+- **Quiz** — trois modes (Kana → Rōmaji, Rōmaji → Kana, Écoute → Kana) ou mode Mix, filtres par écriture et par séries, 10/20/30 questions, révision des erreurs, raccourcis clavier 1–4.
+- **Progression** — statistiques par kana (découvert, en cours, en bonne voie, maîtrisé), précision globale, kana à revoir, réinitialisation. Tout est stocké dans le `localStorage` du navigateur.
+
+## Stack technique
+
+- [React 19](https://react.dev) + [TypeScript](https://www.typescriptlang.org)
+- [Vite 8](https://vite.dev)
+- [Tailwind CSS 4](https://tailwindcss.com)
+- `react-router` non utilisé : la navigation repose sur le hash (`#/kana`, `#/ecriture`, `#/quiz`, `#/progression`), ce qui évite toute configuration de routage côté GitHub Pages.
+
+## Développement
+
+```bash
+npm install
+npm run dev        # serveur local avec HMR
+npm run build      # vérification TypeScript + build de production dans dist/
+npm run preview    # prévisualiser le build
+npm run typecheck  # vérification TypeScript seule
+```
+
+Le build utilise `base: '/JPStudy/'` dans `vite.config.ts` pour être servi depuis `https://kynothan.github.io/JPStudy/`.
+
+## Déploiement (GitHub Pages)
+
+Le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) construit et déploie le site **à chaque push sur `main`** (et manuellement via l'onglet *Actions*).
+
+Étapes à faire une seule fois sur GitHub :
+
+1. **Settings → Pages → Build and deployment → Source** : choisir **GitHub Actions**.
+2. Pousser sur `main` : le site est publié sur https://kynothan.github.io/JPStudy/ à la fin du job `deploy`.
+
+Si le dépôt est renommé, adapter `base` dans `vite.config.ts`.
+
+## Structure du projet
+
+```
+src/
+  App.tsx                 # coquille + navigation par hash + état de la progression
+  routes.ts               # définition des onglets
+  data/
+    kana.ts               # les 92 kana (hiragana + katakana), séries, rōmaji alternatifs
+    strokes.json          # tracés d'ordre des traits (KanjiVG)
+    strokes.ts            # accès typé aux tracés
+  lib/
+    audio.ts              # synthèse vocale ja-JP
+    progress.ts           # statistiques par kana (localStorage)
+    quiz.ts               # génération des questions et des distracteurs
+  components/
+    Header.tsx, Footer.tsx
+    StrokePlayer.tsx      # animation de l'ordre des traits
+    WritingPad.tsx        # canvas de tracé libre
+    KanaDetail.tsx        # fiche kana (audio, tracé, entraînement)
+    ui.tsx, Icons.tsx
+  pages/
+    KanaPage.tsx          # tableaux gojūon
+    WritingPage.tsx       # entraînement à l'écriture
+    QuizPage.tsx          # config + quiz + résultats
+    ProgressPage.tsx      # tableau de bord de progression
+```
+
+## Crédits
+
+- Tracés d'ordre des traits : [KanjiVG](https://kanjivg.tagaini.net) — © Ulrich Apel, licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- Polices : [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) et [Outfit](https://fonts.google.com/specimen/Outfit) (Google Fonts).
