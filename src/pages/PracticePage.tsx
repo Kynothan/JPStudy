@@ -10,7 +10,7 @@ import {
   type RowId,
 } from '../data/kana'
 import { getStrokes } from '../data/strokes'
-import { WORDS, WORD_THEMES, wordsOfTheme, type Word } from '../data/words'
+import { WORDS, WORD_THEMES, wordsOfScript, type Word } from '../data/words'
 import {
   buildQuestions,
   buildWordQuestions,
@@ -18,18 +18,18 @@ import {
   findWordByRomaji,
   getPool,
   getWordPool,
-  QUIZ_MODE_IDS,
+  PRACTICE_MODE_IDS,
   typedAnswerMatches,
-  WORD_QUIZ_MODE_IDS,
+  WORD_PRACTICE_MODE_IDS,
   wordTypedMatches,
   type AnyQuestion,
   type Question,
-  type QuizConfig,
-  type QuizMode,
+  type PracticeConfig,
+  type PracticeMode,
   type WordQuestion,
-  type WordQuizConfig,
-  type WordQuizMode,
-} from '../lib/quiz'
+  type WordPracticeConfig,
+  type WordPracticeMode,
+} from '../lib/practice'
 import { speak, stopSpeaking, useJaVoiceAvailable } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { WritingPad, type WritingPadHandle } from '../components/WritingPad'
@@ -64,20 +64,24 @@ interface Answer {
 }
 
 type Session =
-  | { kind: 'kana'; config: QuizConfig; list: Kana[] | undefined; label: string; questions: Question[] }
-  | { kind: 'words'; config: WordQuizConfig; list: Word[] | undefined; label: string; questions: WordQuestion[] }
+  | { kind: 'kana'; config: PracticeConfig; list: Kana[] | undefined; label: string; questions: Question[] }
+  | { kind: 'words'; config: WordPracticeConfig; list: Word[] | undefined; label: string; questions: WordQuestion[] }
 
 type Stage = 'config' | 'playing' | 'done'
 
-const DEFAULT_CONFIG: QuizConfig = {
+const DEFAULT_CONFIG: PracticeConfig = {
   scripts: ['hiragana'],
   rows: { hiragana: [...ROW_IDS], katakana: [...ROW_IDS] },
-  modes: [...QUIZ_MODE_IDS],
+  modes: [...PRACTICE_MODE_IDS],
 }
 
-const DEFAULT_WORD_CONFIG: WordQuizConfig = {
-  wordIds: WORDS.map((w) => w.id),
-  modes: [...WORD_QUIZ_MODE_IDS],
+const DEFAULT_WORD_CONFIG: WordPracticeConfig = {
+  scripts: ['hiragana'],
+  words: {
+    hiragana: wordsOfScript('hiragana').map((w) => w.id),
+    katakana: wordsOfScript('katakana').map((w) => w.id),
+  },
+  modes: [...WORD_PRACTICE_MODE_IDS],
 }
 
 function SectionHead({ index, title }: { index: string; title: string }) {
@@ -143,7 +147,7 @@ function ResultSeal({ correct }: { correct: boolean }) {
 }
 
 /** Petit aperçu visuel du type de question (ex. あ → a). */
-function ModeExample({ id }: { id: QuizMode }) {
+function ModeExample({ id }: { id: PracticeMode }) {
   const arrow = <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
   if (id === 'kana-to-romaji') {
     return (
@@ -197,7 +201,7 @@ function ModeExample({ id }: { id: QuizMode }) {
 }
 
 /** Petit aperçu visuel du type de question sur les mots (ex. すし → sushi). */
-function WordModeExample({ id }: { id: WordQuizMode }) {
+function WordModeExample({ id }: { id: WordPracticeMode }) {
   const arrow = <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
   const word = <span className="font-jp text-2xl leading-none text-ink">すし</span>
   const romaji = <span className="font-serif text-xl leading-none text-ink-soft">sushi</span>
@@ -256,7 +260,7 @@ function WordModeExample({ id }: { id: WordQuizMode }) {
 }
 
 /** Vrai si au moins un mode affiché joue un son (hors lecture/écriture silencieuses) */
-function listenPossible(modes: Array<QuizMode | WordQuizMode>): boolean {
+function listenPossible(modes: Array<PracticeMode | WordPracticeMode>): boolean {
   return modes.some(
     (m) =>
       m !== 'kana-to-romaji' &&
@@ -267,11 +271,11 @@ function listenPossible(modes: Array<QuizMode | WordQuizMode>): boolean {
   )
 }
 
-export function QuizPage({ onStats, onPlayingChange }: Props) {
+export function PracticePage({ onStats, onPlayingChange }: Props) {
   const { t, lang } = useI18n()
   const [category, setCategory] = useState<'kana' | 'words'>('kana')
-  const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG)
-  const [wordConfig, setWordConfig] = useState<WordQuizConfig>(DEFAULT_WORD_CONFIG)
+  const [config, setConfig] = useState<PracticeConfig>(DEFAULT_CONFIG)
+  const [wordConfig, setWordConfig] = useState<WordPracticeConfig>(DEFAULT_WORD_CONFIG)
   const [stage, setStage] = useState<Stage>('config')
   const [session, setSession] = useState<Session | null>(null)
   const [index, setIndex] = useState(0)
@@ -376,13 +380,13 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     setStage('playing')
   }
 
-  const start = (cfg: QuizConfig, list?: Kana[], label = '') => {
+  const start = (cfg: PracticeConfig, list?: Kana[], label = '') => {
     const questions = buildQuestions(cfg, list)
     if (questions.length === 0) return
     begin({ kind: 'kana', config: cfg, list, label, questions })
   }
 
-  const startWords = (cfg: WordQuizConfig, list?: Word[], label = '') => {
+  const startWords = (cfg: WordPracticeConfig, list?: Word[], label = '') => {
     const questions = buildWordQuestions(cfg, list)
     if (questions.length === 0) return
     begin({ kind: 'words', config: cfg, list, label, questions })
@@ -439,7 +443,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
   const select = (option: Kana | Word) => {
     if (!question) return
     // On joue le son du kana (ou du mot) qui correspond au choix fait par l'utilisateur
-    if (record(option, option.kana === question.target.kana)) speak(option.kana)
+    if (record(option, option.id === question.target.id)) speak(option.kana)
   }
 
   const submitTyping = () => {
@@ -575,8 +579,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
   /* ------------------------------- CONFIG ------------------------------- */
 
   const configScreen = (() => {
-    const allKanaModesSelected = config.modes.length === QUIZ_MODE_IDS.length
-    const allWordModesSelected = wordConfig.modes.length === WORD_QUIZ_MODE_IDS.length
+    const allKanaModesSelected = config.modes.length === PRACTICE_MODE_IDS.length
+    const allWordModesSelected = wordConfig.modes.length === WORD_PRACTICE_MODE_IDS.length
     const kanaDrawable = pool.filter((k) => Boolean(getStrokes(k.kana))).length
 
     const toggleScript = (s: KanaScript) =>
@@ -606,7 +610,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
         },
       }))
 
-    const toggleMode = (m: QuizMode) =>
+    const toggleMode = (m: PracticeMode) =>
       setConfig((prev) => ({
         ...prev,
         modes: prev.modes.includes(m) ? prev.modes.filter((x) => x !== m) : [...prev.modes, m],
@@ -615,35 +619,53 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     const toggleAllModes = () =>
       setConfig((prev) => ({
         ...prev,
-        modes: prev.modes.length === QUIZ_MODE_IDS.length ? [] : [...QUIZ_MODE_IDS],
+        modes: prev.modes.length === PRACTICE_MODE_IDS.length ? [] : [...PRACTICE_MODE_IDS],
       }))
 
-    const toggleWord = (id: string) =>
-      setWordConfig((prev) => ({
-        ...prev,
-        wordIds: prev.wordIds.includes(id) ? prev.wordIds.filter((x) => x !== id) : [...prev.wordIds, id],
-      }))
-
-    const toggleTheme = (theme: (typeof WORD_THEMES)[number]['id']) => {
-      const ids = wordsOfTheme(theme).map((w) => w.id)
+    const toggleWord = (sc: KanaScript, id: string) =>
       setWordConfig((prev) => {
-        const allOn = ids.every((id) => prev.wordIds.includes(id))
+        const current = prev.words[sc] ?? []
         return {
           ...prev,
-          wordIds: allOn
-            ? prev.wordIds.filter((id) => !ids.includes(id))
-            : Array.from(new Set([...prev.wordIds, ...ids])),
+          words: {
+            ...prev.words,
+            [sc]: current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+          },
+        }
+      })
+
+    const toggleThemeWords = (sc: KanaScript, theme: (typeof WORD_THEMES)[number]['id']) => {
+      const ids = WORDS.filter((w) => w.script === sc && w.theme === theme).map((w) => w.id)
+      setWordConfig((prev) => {
+        const current = prev.words[sc] ?? []
+        const allOn = ids.every((id) => current.includes(id))
+        return {
+          ...prev,
+          words: {
+            ...prev.words,
+            [sc]: allOn
+              ? current.filter((id) => !ids.includes(id))
+              : Array.from(new Set([...current, ...ids])),
+          },
         }
       })
     }
 
-    const toggleAllWords = () =>
-      setWordConfig((prev) => ({
-        ...prev,
-        wordIds: prev.wordIds.length === WORDS.length ? [] : WORDS.map((w) => w.id),
-      }))
+    const toggleAllWords = (sc: KanaScript) => {
+      const all = wordsOfScript(sc).map((w) => w.id)
+      setWordConfig((prev) => {
+        const current = prev.words[sc] ?? []
+        return {
+          ...prev,
+          words: {
+            ...prev.words,
+            [sc]: current.length === all.length ? [] : all,
+          },
+        }
+      })
+    }
 
-    const toggleWordMode = (m: WordQuizMode) =>
+    const toggleWordMode = (m: WordPracticeMode) =>
       setWordConfig((prev) => ({
         ...prev,
         modes: prev.modes.includes(m) ? prev.modes.filter((x) => x !== m) : [...prev.modes, m],
@@ -652,7 +674,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
     const toggleAllWordModes = () =>
       setWordConfig((prev) => ({
         ...prev,
-        modes: prev.modes.length === WORD_QUIZ_MODE_IDS.length ? [] : [...WORD_QUIZ_MODE_IDS],
+        modes: prev.modes.length === WORD_PRACTICE_MODE_IDS.length ? [] : [...WORD_PRACTICE_MODE_IDS],
       }))
 
     const drawOnlyBlocked =
@@ -660,25 +682,31 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
       config.modes.every((m) => m === 'romaji-to-drawing') &&
       kanaDrawable === 0
     const kanaStartDisabled = pool.length === 0 || config.modes.length === 0 || drawOnlyBlocked
-    const wordsStartDisabled = wordPool.length === 0 || wordConfig.modes.length === 0
+    const toggleWordScript = (sc: KanaScript) =>
+      setWordConfig((prev) => ({
+        ...prev,
+        scripts: prev.scripts.includes(sc) ? prev.scripts.filter((x) => x !== sc) : [...prev.scripts, sc],
+      }))
+    const wordsStartDisabled =
+      wordPool.length === 0 || wordConfig.scripts.length === 0 || wordConfig.modes.length === 0
 
     return (
       <div className="mx-auto w-full max-w-2xl px-5 py-9 sm:px-8 sm:py-12">
         <header className="mb-8">
-          <p className="label text-shu">{t.quiz.eyebrow}</p>
+          <p className="label text-shu">{t.practice.eyebrow}</p>
           <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold text-ink sm:text-[2.4rem]">
-            {category === 'kana' ? t.quiz.title : t.quiz.titleWords}
+            {category === 'kana' ? t.practice.title : t.practice.titleWords}
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-            {category === 'kana' ? t.quiz.intro : t.quiz.introWords}
+            {category === 'kana' ? t.practice.intro : t.practice.introWords}
           </p>
         </header>
 
         <div className="space-y-8">
           {/* Catégorie : kana ou mots */}
           <section>
-            <p className="label mb-2.5 text-faint">{t.quiz.categoryLabel}</p>
-            <div className="grid grid-cols-2 gap-2 sm:max-w-md" role="tablist" aria-label={t.quiz.categoryLabel}>
+            <p className="label mb-2.5 text-faint">{t.practice.categoryLabel}</p>
+            <div className="grid grid-cols-2 gap-2 sm:max-w-md" role="tablist" aria-label={t.practice.categoryLabel}>
               {(['kana', 'words'] as const).map((c) => {
                 const active = category === c
                 return (
@@ -698,11 +726,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           : cx('font-jp text-lg', active ? 'text-shu' : 'text-faint'),
                       )}
                     >
-                      {c === 'kana' ? 'あ' : t.quiz.categoryWordsJp}
+                      {c === 'kana' ? 'あ' : t.practice.categoryWordsJp}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[13px] leading-tight font-medium text-ink">
-                        {c === 'kana' ? t.quiz.categoryKana : t.quiz.categoryWords}
+                        {c === 'kana' ? t.practice.categoryKana : t.practice.categoryWords}
                       </span>
                     </span>
                     <span className="ml-auto">
@@ -717,7 +745,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
           {category === 'kana' ? (
             <>
               <section className="border-t border-line pt-6">
-                <SectionHead index="01" title={t.quiz.sectionScript} />
+                <SectionHead index="01" title={t.practice.sectionScript} />
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
                   {SCRIPTS.map((s) => {
                     const active = config.scripts.includes(s)
@@ -755,9 +783,9 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
               </section>
 
               <section className="border-t border-line pt-6">
-                <SectionHead index="02" title={t.quiz.sectionRows} />
+                <SectionHead index="02" title={t.practice.sectionRows} />
                 {config.scripts.length === 0 ? (
-                  <p className="mt-4 text-sm text-faint">{t.quiz.poolEmptyHint}</p>
+                  <p className="mt-4 text-sm text-faint">{t.practice.poolEmptyHint}</p>
                 ) : (
                   <div
                     className={cx(
@@ -787,7 +815,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                               onClick={() => toggleAllRows(s)}
                               className="cursor-pointer text-xs font-medium text-shu underline decoration-shu/40 underline-offset-4 transition-colors hover:decoration-shu"
                             >
-                              {allSelected ? t.quiz.selectNone : t.quiz.selectAll}
+                              {allSelected ? t.practice.selectNone : t.practice.selectAll}
                             </button>
                           </div>
                           {(['base', 'voiced', 'yoon'] as const).map((group) => (
@@ -859,17 +887,17 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
 
               <section className="border-t border-line pt-6">
                 <div className="flex items-baseline justify-between gap-3">
-                  <SectionHead index="03" title={t.quiz.sectionMode} />
+                  <SectionHead index="03" title={t.practice.sectionMode} />
                   <button
                     type="button"
                     onClick={toggleAllModes}
                     className="cursor-pointer text-xs font-medium text-shu underline decoration-shu/40 underline-offset-4 transition-colors hover:decoration-shu"
                   >
-                    {allKanaModesSelected ? t.quiz.selectNone : t.quiz.selectAll}
+                    {allKanaModesSelected ? t.practice.selectNone : t.practice.selectAll}
                   </button>
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {QUIZ_MODE_IDS.map((id) => {
+                  {PRACTICE_MODE_IDS.map((id) => {
                     const active = config.modes.includes(id)
                     return (
                       <button
@@ -885,9 +913,9 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           </span>
                           <SelectMark active={active} />
                         </span>
-                        <span className="mt-2 block text-sm font-medium text-ink">{t.quiz.modes[id].label}</span>
+                        <span className="mt-2 block text-sm font-medium text-ink">{t.practice.modes[id].label}</span>
                         <span className="mt-1 block text-[11px] leading-snug text-muted">
-                          {t.quiz.modes[id].hint}
+                          {t.practice.modes[id].hint}
                         </span>
                       </button>
                     )
@@ -895,22 +923,22 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 </div>
                 {listenPossible(config.modes) && jaVoice === false && config.modes.length > 0 && (
                   <p className="mt-3 border border-gold/40 bg-gold/[0.08] px-3 py-2 text-[11px] leading-relaxed text-gold">
-                    {t.quiz.noVoiceWarning}
+                    {t.practice.noVoiceWarning}
                   </p>
                 )}
               </section>
 
               <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-medium text-ink">{t.quiz.poolSummary(pool.length)}</p>
+                  <p className="text-sm font-medium text-ink">{t.practice.poolSummary(pool.length)}</p>
                   <p className="mt-1 text-xs text-faint">
                     {pool.length === 0
-                      ? t.quiz.poolEmptyHint
+                      ? t.practice.poolEmptyHint
                       : config.modes.length === 0
-                        ? t.quiz.modesEmptyHint
+                        ? t.practice.modesEmptyHint
                         : drawOnlyBlocked
-                          ? t.quiz.drawNeedsStrokesHint
-                          : t.quiz.poolReadyHint}
+                          ? t.practice.drawNeedsStrokesHint
+                          : t.practice.poolReadyHint}
                   </p>
                 </div>
                 <button
@@ -919,7 +947,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   onClick={() => start(config)}
                   className="btn btn-primary btn-lg shrink-0"
                 >
-                  {t.quiz.start}
+                  {t.practice.start}
                   <ArrowRightIcon className="h-4 w-4" />
                 </button>
               </div>
@@ -927,99 +955,169 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
           ) : (
             <>
               <section className="border-t border-line pt-6">
-                <div className="flex items-baseline justify-between gap-3">
-                  <SectionHead index="01" title={t.quiz.sectionWords} />
-                  <button
-                    type="button"
-                    onClick={toggleAllWords}
-                    className="cursor-pointer text-xs font-medium text-shu underline decoration-shu/40 underline-offset-4 transition-colors hover:decoration-shu"
-                  >
-                    {wordConfig.wordIds.length === WORDS.length ? t.quiz.selectNone : t.quiz.selectAll}
-                  </button>
-                </div>
-                <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                  {WORD_THEMES.map((theme) => {
-                    const items = wordsOfTheme(theme.id)
-                    const ids = items.map((w) => w.id)
-                    const allOn = ids.every((id) => wordConfig.wordIds.includes(id))
-                    const onCount = ids.filter((id) => wordConfig.wordIds.includes(id)).length
+                <SectionHead index="01" title={t.practice.sectionScript} />
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:max-w-md">
+                  {SCRIPTS.map((sc) => {
+                    const active = wordConfig.scripts.includes(sc)
                     return (
-                      <div key={theme.id}>
-                        <button
-                          type="button"
-                          onClick={() => toggleTheme(theme.id)}
-                          aria-pressed={allOn}
-                          className="mb-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-[3px] px-1 py-1 text-left"
+                      <button
+                        key={sc}
+                        type="button"
+                        onClick={() => toggleWordScript(sc)}
+                        aria-pressed={active}
+                        className={cx('choice group flex items-center gap-2.5 px-3 py-3 text-left', active && 'choice-active')}
+                      >
+                        <span
+                          className={cx(
+                            'font-serif text-2xl leading-none',
+                            active ? (sc === 'hiragana' ? 'text-shu' : 'text-ai') : 'text-faint',
+                          )}
                         >
-                          <span className="flex items-baseline gap-1.5">
-                            <span aria-hidden="true" className="text-base leading-none">
-                              {theme.emoji}
-                            </span>
-                            <span className="label text-ink">{t.wordThemes[theme.id]}</span>
+                          {SCRIPT_KANA[sc]}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[13px] leading-tight font-medium text-ink">
+                            {t.scripts[sc].name}
                           </span>
-                          <span className="flex items-center gap-1.5 text-[11px] text-faint">
-                            {onCount > 0 && onCount < ids.length ? (
-                              <span className="tabular-nums">
-                                {onCount}/{ids.length}
-                              </span>
-                            ) : null}
-                            <SelectMark active={allOn} />
+                          <span className="font-jp mt-0.5 block text-[10px] leading-tight text-faint">
+                            {t.scripts[sc].jp}
                           </span>
-                        </button>
-                        <div className="grid gap-1.5">
-                          {items.map((w) => {
-                            const active = wordConfig.wordIds.includes(w.id)
-                            return (
-                              <button
-                                key={w.id}
-                                type="button"
-                                onClick={() => toggleWord(w.id)}
-                                aria-pressed={active}
-                                className={cx(
-                                  'choice group flex items-center gap-2.5 px-2.5 py-2 text-left',
-                                  active && 'choice-active',
-                                )}
-                              >
-                                <SelectMark active={active} />
-                                <span aria-hidden="true" className="text-base leading-none">
-                                  {w.emoji}
-                                </span>
-                                <span className="min-w-0">
-                                  <span
-                                    className={cx(
-                                      'block font-jp text-[15px] leading-tight',
-                                      active ? 'text-ink' : 'text-ink-soft',
-                                    )}
-                                  >
-                                    {w.kana}
-                                  </span>
-                                  <span className="mt-0.5 block truncate text-[11px] leading-tight text-faint">
-                                    {w.romaji} · {lang === 'fr' ? w.fr : w.en}
-                                  </span>
-                                </span>
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
+                        </span>
+                        <span className="ml-auto">
+                          <SelectMark active={active} />
+                        </span>
+                      </button>
                     )
                   })}
                 </div>
               </section>
 
               <section className="border-t border-line pt-6">
+                <SectionHead index="02" title={t.practice.sectionWords} />
+                {wordConfig.scripts.length === 0 ? (
+                  <p className="mt-4 text-sm text-faint">{t.practice.wordScriptEmptyHint}</p>
+                ) : (
+                  <div
+                    className={cx(
+                      'mt-4 grid gap-x-6 gap-y-6',
+                      wordConfig.scripts.length > 1 && 'md:grid-cols-2',
+                    )}
+                  >
+                    {SCRIPTS.filter((sc) => wordConfig.scripts.includes(sc)).map((sc) => {
+                      const list = wordsOfScript(sc)
+                      const selected = wordConfig.words[sc] ?? []
+                      const allSelected = list.length > 0 && selected.length === list.length
+                      return (
+                        <div key={sc}>
+                          <div className="mb-2 flex items-baseline justify-between gap-2">
+                            <span className="flex items-baseline gap-1.5">
+                              <span
+                                className={cx(
+                                  'font-serif text-base leading-none font-semibold',
+                                  sc === 'hiragana' ? 'text-shu' : 'text-ai',
+                                )}
+                              >
+                                {SCRIPT_KANA[sc]}
+                              </span>
+                              <span className="label text-faint">{t.scripts[sc].name}</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => toggleAllWords(sc)}
+                              className="cursor-pointer text-xs font-medium text-shu underline decoration-shu/40 underline-offset-4 transition-colors hover:decoration-shu"
+                            >
+                              {allSelected ? t.practice.selectNone : t.practice.selectAll}
+                            </button>
+                          </div>
+                          <div className="grid gap-1">
+                            {WORD_THEMES.map((theme) => {
+                              const items = list.filter((w) => w.theme === theme.id)
+                              if (items.length === 0) return null
+                              const ids = items.map((w) => w.id)
+                              const allOn = ids.every((id) => selected.includes(id))
+                              const onCount = ids.filter((id) => selected.includes(id)).length
+                              return (
+                                <div key={theme.id} className="mt-2 first:mt-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleThemeWords(sc, theme.id)}
+                                    aria-pressed={allOn}
+                                    className="mb-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-[3px] px-1 py-0.5 text-left"
+                                  >
+                                    <span className="flex items-baseline gap-1.5">
+                                      <span aria-hidden="true" className="text-sm leading-none">
+                                        {theme.emoji}
+                                      </span>
+                                      <span className="label text-ink">{t.wordThemes[theme.id]}</span>
+                                    </span>
+                                    <span className="flex items-center gap-1.5 text-[11px] text-faint">
+                                      {onCount > 0 && onCount < ids.length ? (
+                                        <span className="tabular-nums">
+                                          {onCount}/{ids.length}
+                                        </span>
+                                      ) : null}
+                                      <SelectMark active={allOn} />
+                                    </span>
+                                  </button>
+                                  <div className="grid gap-1">
+                                    {items.map((w) => {
+                                      const active = selected.includes(w.id)
+                                      return (
+                                        <button
+                                          key={w.id}
+                                          type="button"
+                                          onClick={() => toggleWord(sc, w.id)}
+                                          aria-pressed={active}
+                                          className={cx(
+                                            'choice group flex items-center gap-2 px-2 py-1.5 text-left',
+                                            active && 'choice-active',
+                                          )}
+                                        >
+                                          <SelectMark active={active} />
+                                          <span aria-hidden="true" className="text-sm leading-none">
+                                            {w.emoji}
+                                          </span>
+                                          <span className="min-w-0">
+                                            <span
+                                              className={cx(
+                                                'block font-jp text-[14px] leading-tight',
+                                                active ? 'text-ink' : 'text-ink-soft',
+                                              )}
+                                            >
+                                              {w.kana}
+                                            </span>
+                                            <span className="mt-0.5 block truncate text-[10px] leading-tight text-faint">
+                                              {w.romaji} · {lang === 'fr' ? w.fr : w.en}
+                                            </span>
+                                          </span>
+                                        </button>
+                                      )
+                                    })}
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <section className="border-t border-line pt-6">
                 <div className="flex items-baseline justify-between gap-3">
-                  <SectionHead index="02" title={t.quiz.sectionMode} />
+                  <SectionHead index="03" title={t.practice.sectionMode} />
                   <button
                     type="button"
                     onClick={toggleAllWordModes}
                     className="cursor-pointer text-xs font-medium text-shu underline decoration-shu/40 underline-offset-4 transition-colors hover:decoration-shu"
                   >
-                    {allWordModesSelected ? t.quiz.selectNone : t.quiz.selectAll}
+                    {allWordModesSelected ? t.practice.selectNone : t.practice.selectAll}
                   </button>
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {WORD_QUIZ_MODE_IDS.map((id) => {
+                  {WORD_PRACTICE_MODE_IDS.map((id) => {
                     const active = wordConfig.modes.includes(id)
                     return (
                       <button
@@ -1036,10 +1134,10 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           <SelectMark active={active} />
                         </span>
                         <span className="mt-2 block text-sm font-medium text-ink">
-                          {t.quiz.wordModes[id].label}
+                          {t.practice.wordModes[id].label}
                         </span>
                         <span className="mt-1 block text-[11px] leading-snug text-muted">
-                          {t.quiz.wordModes[id].hint}
+                          {t.practice.wordModes[id].hint}
                         </span>
                       </button>
                     )
@@ -1047,20 +1145,24 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 </div>
                 {listenPossible(wordConfig.modes) && jaVoice === false && wordConfig.modes.length > 0 && (
                   <p className="mt-3 border border-gold/40 bg-gold/[0.08] px-3 py-2 text-[11px] leading-relaxed text-gold">
-                    {t.quiz.noVoiceWarning}
+                    {t.practice.noVoiceWarning}
                   </p>
                 )}
               </section>
 
               <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm font-medium text-ink">{t.quiz.wordPoolSummary(wordPool.length)}</p>
+                  <p className="text-sm font-medium text-ink">
+                    {t.practice.wordPoolSummary(wordPool.length, wordConfig.scripts.length)}
+                  </p>
                   <p className="mt-1 text-xs text-faint">
                     {wordPool.length === 0
-                      ? t.quiz.wordPoolEmptyHint
-                      : wordConfig.modes.length === 0
-                        ? t.quiz.modesEmptyHint
-                        : t.quiz.poolReadyHint}
+                      ? t.practice.wordPoolEmptyHint
+                      : wordConfig.scripts.length === 0
+                        ? t.practice.wordScriptEmptyHint
+                        : wordConfig.modes.length === 0
+                          ? t.practice.modesEmptyHint
+                          : t.practice.poolReadyHint}
                   </p>
                 </div>
                 <button
@@ -1069,7 +1171,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   onClick={() => startWords(wordConfig)}
                   className="btn btn-primary btn-lg shrink-0"
                 >
-                  {t.quiz.start}
+                  {t.practice.start}
                   <ArrowRightIcon className="h-4 w-4" />
                 </button>
               </div>
@@ -1085,21 +1187,22 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
   let playingScreen: ReactNode = null
   if (stage === 'playing' && session && question) {
     const correctSoFar = answers.filter((a) => a.correct).length
-    const info = question.kind === 'kana' ? t.quiz.modes[question.mode] : t.quiz.wordModes[question.mode]
+    const info = question.kind === 'kana' ? t.practice.modes[question.mode] : t.practice.wordModes[question.mode]
     const answered = outcome !== null
     const wasCorrect = outcome?.correct ?? false
     const isMcq = question.options.length > 0
     const optionList: Array<Kana | Word> = question.options
     const targetHasStrokes = question.kind === 'kana' && Boolean(getStrokes(question.target.kana))
+    const wordDisplay = question.kind === 'word' ? question.target.kana : ''
     const keyboardHint = isMcq
-      ? t.quiz.keyboardHint
+      ? t.practice.keyboardHint
       : question.kind === 'kana'
         ? question.mode === 'kana-to-typing'
-          ? t.quiz.keyboardHintTyping
-          : t.quiz.keyboardHintDraw
+          ? t.practice.keyboardHintTyping
+          : t.practice.keyboardHintDraw
         : question.mode === 'word-to-typing'
-          ? t.quiz.keyboardHintTyping
-          : t.quiz.keyboardHintCompose
+          ? t.practice.keyboardHintTyping
+          : t.practice.keyboardHintCompose
     const wrongAnswer =
       answered && !wasCorrect && outcome
         ? (() => {
@@ -1108,7 +1211,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
               return (
                 <span className="flex flex-col items-center gap-0.5">
                   <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-                    <span>{t.quiz.youAnswered}</span>
+                    <span>{t.practice.youAnswered}</span>
                     <strong className="font-jp text-sm leading-none font-semibold text-ink">
                       {chosen.kana}
                     </strong>
@@ -1116,7 +1219,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   </span>
                   {question.kind === 'word' && (
                     <span className="text-[11px] leading-snug text-faint">
-                      {t.quiz.wordMeaningLine(
+                      {t.practice.wordMeaningLine(
                         (chosen as Word).emoji,
                         lang === 'fr' ? (chosen as Word).fr : (chosen as Word).en,
                       )}
@@ -1132,17 +1235,17 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 const typedKana = findKanaByRomaji(typedValue, q.target.script)
                 return typedKana ? (
                   <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                    <span>{t.quiz.youAnswered}</span>
+                    <span>{t.practice.youAnswered}</span>
                     <strong className="font-jp text-sm leading-none font-semibold text-ink">
                       {typedKana.kana}
                     </strong>
                     <span className="font-serif">({typedValue})</span>
                   </span>
                 ) : (
-                  t.quiz.answeredWrong(typedValue || '—')
+                  t.practice.answeredWrong(typedValue || '—')
                 )
               }
-              return outcome.helped ? t.quiz.answeredHelp : t.quiz.answeredDraw
+              return outcome.helped ? t.practice.answeredHelp : t.practice.answeredDraw
             }
             if (q.mode === 'word-to-typing') {
               const typedValue = outcome.typed ?? ''
@@ -1150,39 +1253,39 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
               return matched ? (
                 <span className="flex flex-col items-center gap-0.5">
                   <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-                    <span>{t.quiz.youAnswered}</span>
+                    <span>{t.practice.youAnswered}</span>
                     <strong className="font-jp text-sm leading-none font-semibold text-ink">
                       {matched.kana}
                     </strong>
                     <span className="font-serif">({typedValue})</span>
                   </span>
                   <span className="text-[11px] leading-snug text-faint">
-                    {t.quiz.wordMeaningLine(matched.emoji, lang === 'fr' ? matched.fr : matched.en)}
+                    {t.practice.wordMeaningLine(matched.emoji, lang === 'fr' ? matched.fr : matched.en)}
                   </span>
                 </span>
               ) : (
-                t.quiz.answeredWrong(typedValue || '—')
+                t.practice.answeredWrong(typedValue || '—')
               )
             }
             // Composition en kana : on retrouve le mot saisi pour en afficher le sens
-            const composed = WORDS.find((w) => w.kana === outcome.typed)
+            const composed = WORDS.find((w) => w.script === q.script && w.kana === outcome.typed)
             if (composed) {
               return (
                 <span className="flex flex-col items-center gap-0.5">
                   <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-                    <span>{t.quiz.youAnswered}</span>
+                    <span>{t.practice.youAnswered}</span>
                     <strong className="font-jp text-sm leading-none font-semibold text-ink">
                       {composed.kana}
                     </strong>
                     <span className="font-serif">({composed.romaji})</span>
                   </span>
                   <span className="text-[11px] leading-snug text-faint">
-                    {t.quiz.wordMeaningLine(composed.emoji, lang === 'fr' ? composed.fr : composed.en)}
+                    {t.practice.wordMeaningLine(composed.emoji, lang === 'fr' ? composed.fr : composed.en)}
                   </span>
                 </span>
               )
             }
-            return t.quiz.answeredWrong(outcome.typed || '—')
+            return t.practice.answeredWrong(outcome.typed || '—')
           })()
         : null
 
@@ -1196,16 +1299,16 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
             className="inline-flex cursor-pointer items-center gap-1 text-muted transition-colors hover:text-ink"
           >
             <ChevronLeftIcon className="h-4 w-4" />
-            {t.quiz.quit}
+            {t.practice.quit}
           </button>
           <span className="text-muted tabular-nums">
-            {t.quiz.questionNumber(index + 1)}
+            {t.practice.questionNumber(index + 1)}
             <span className="mx-1.5 text-faint">·</span>
-            <span className="font-medium text-ink">{t.quiz.score(correctSoFar)}</span>
+            <span className="font-medium text-ink">{t.practice.score(correctSoFar)}</span>
             {session.label && <span className="ml-2 hidden text-shu sm:inline">· {session.label}</span>}
           </span>
           <button type="button" onClick={finish} className="btn btn-outline btn-sm">
-            {t.quiz.finish}
+            {t.practice.finish}
           </button>
         </div>
 
@@ -1213,6 +1316,22 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
           <div className="text-center">
             <p className="label text-shu">{info.label}</p>
             <p className="mt-2 text-sm text-muted">{info.prompt}</p>
+
+            {/* Écriture demandée pour les questions de mots */}
+            {question.kind === 'word' && (
+              <div className="mt-3 flex items-center justify-center">
+                <span
+                  className={cx(
+                    'label rounded-[3px] border px-2 py-1 text-[10px] leading-none',
+                    question.script === 'hiragana'
+                      ? 'border-shu/45 bg-shu/[0.07] text-shu'
+                      : 'border-ai/45 bg-ai/[0.07] text-ai',
+                  )}
+                >
+                  {t.scripts[question.script].name}
+                </span>
+              </div>
+            )}
 
             {/* Lire un kana */}
             {question.kind === 'kana' && question.mode === 'kana-to-romaji' && (
@@ -1261,13 +1380,13 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder={t.quiz.typePlaceholder}
-                    aria-label={t.quiz.typeAria}
+                    placeholder={t.practice.typePlaceholder}
+                    aria-label={t.practice.typeAria}
                     className="w-full rounded-[3px] border border-line-strong bg-paper px-4 py-3 text-center font-serif text-2xl text-ink outline-none placeholder:text-faint focus:border-ink disabled:opacity-60"
                   />
                   {!answered && (
                     <button type="submit" disabled={typed.trim() === ''} className="btn btn-primary">
-                      {t.quiz.typeCheck}
+                      {t.practice.typeCheck}
                     </button>
                   )}
                 </form>
@@ -1284,8 +1403,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   type="button"
                   onClick={() => speak(question.target.kana)}
                   className="grid h-11 w-11 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-paper text-shu transition-colors hover:bg-ink hover:text-paper"
-                  aria-label={t.quiz.listenAria}
-                  title={t.quiz.listenAria}
+                  aria-label={t.practice.listenAria}
+                  title={t.practice.listenAria}
                 >
                   <SpeakerIcon className="h-5 w-5" />
                 </button>
@@ -1299,8 +1418,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   type="button"
                   onClick={() => speak(question.target.kana)}
                   className="grid h-28 w-28 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-paper text-shu transition-colors duration-150 hover:bg-ink hover:text-paper active:scale-95"
-                  aria-label={t.quiz.listenAria}
-                  title={t.quiz.listenAria}
+                  aria-label={t.practice.listenAria}
+                  title={t.practice.listenAria}
                 >
                   <SpeakerIcon className="h-11 w-11" />
                 </button>
@@ -1328,8 +1447,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     type="button"
                     onClick={() => speak(question.target.kana)}
                     className="grid h-10 w-10 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-paper text-shu transition-colors hover:bg-ink hover:text-paper"
-                    aria-label={t.quiz.listenAria}
-                    title={t.quiz.listenAria}
+                    aria-label={t.practice.listenAria}
+                    title={t.practice.listenAria}
                   >
                     <SpeakerIcon className="h-4 w-4" />
                   </button>
@@ -1341,7 +1460,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     ref={drawRef}
                     kana={question.key}
                     showGuide={false}
-                    ariaLabel={t.quiz.drawAria}
+                    ariaLabel={t.practice.drawAria}
                     accent={question.target.script === 'hiragana' ? 'shu' : 'ai'}
                     onStrokesChange={setDrawStrokes}
                     onStrokeEnd={handleDrawStroke}
@@ -1378,10 +1497,10 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     aria-pressed={drawHelp}
                     disabled={answered}
                     className={cx('btn btn-sm cursor-pointer', drawHelp ? 'btn-primary' : 'btn-outline')}
-                    title={t.quiz.drawHelpAria}
+                    title={t.practice.drawHelpAria}
                   >
                     <EyeIcon className="h-4 w-4" />
-                    {t.quiz.drawHelp}
+                    {t.practice.drawHelp}
                   </button>
                   <button
                     type="button"
@@ -1396,20 +1515,20 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     className="btn btn-ghost btn-sm"
                   >
                     <TrashIcon className="h-3.5 w-3.5" />
-                    {t.quiz.drawClear}
+                    {t.practice.drawClear}
                   </button>
                 </div>
                 <p className="mt-1.5 text-center text-xs leading-relaxed text-muted">
-                  {t.quiz.drawProgress(drawValidated, drawRefStrokes.length)}
+                  {t.practice.drawProgress(drawValidated, drawRefStrokes.length)}
                 </p>
                 {drawHint && (
                   <p className="mt-1 text-center text-xs leading-relaxed text-shu">
-                    {drawHelp ? t.quiz.drawWrongStrokeHelp : t.quiz.drawWrongStroke}
+                    {drawHelp ? t.practice.drawWrongStrokeHelp : t.practice.drawWrongStroke}
                   </p>
                 )}
                 {drawHelped && (
                   <p className="mt-1 text-center text-xs leading-relaxed text-gold">
-                    {t.quiz.drawHelpPenalty}
+                    {t.practice.drawHelpPenalty}
                   </p>
                 )}
               </div>
@@ -1422,14 +1541,14 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 <span
                   className={cx(
                     'font-jp leading-none font-medium text-ink',
-                    question.target.kana.length > 2
+                    wordDisplay.length > 2
                       ? 'text-[3.2rem] sm:text-[4.2rem]'
-                      : question.target.kana.length > 1
+                      : wordDisplay.length > 1
                         ? 'text-[4rem] sm:text-[5.2rem]'
                         : 'text-[5rem] sm:text-[6.5rem]',
                   )}
                 >
-                  {question.target.kana}
+                  {wordDisplay}
                 </span>
               </div>
             )}
@@ -1444,8 +1563,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   type="button"
                   onClick={() => speak(question.target.kana)}
                   className="grid h-11 w-11 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-paper text-shu transition-colors hover:bg-ink hover:text-paper"
-                  aria-label={t.quiz.listenAria}
-                  title={t.quiz.listenAria}
+                  aria-label={t.practice.listenAria}
+                  title={t.practice.listenAria}
                 >
                   <SpeakerIcon className="h-5 w-5" />
                 </button>
@@ -1459,8 +1578,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   type="button"
                   onClick={() => speak(question.target.kana)}
                   className="grid h-28 w-28 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-paper text-shu transition-colors duration-150 hover:bg-ink hover:text-paper active:scale-95"
-                  aria-label={t.quiz.listenAria}
-                  title={t.quiz.listenAria}
+                  aria-label={t.practice.listenAria}
+                  title={t.practice.listenAria}
                 >
                   <SpeakerIcon className="h-11 w-11" />
                 </button>
@@ -1474,14 +1593,14 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   <span
                     className={cx(
                       'font-jp leading-none font-medium text-ink',
-                      question.target.kana.length > 2
+                      wordDisplay.length > 2
                         ? 'text-[3.2rem] sm:text-[4.2rem]'
-                        : question.target.kana.length > 1
+                        : wordDisplay.length > 1
                           ? 'text-[4rem] sm:text-[5.2rem]'
                           : 'text-[5rem] sm:text-[6.5rem]',
                     )}
                   >
-                    {question.target.kana}
+                    {wordDisplay}
                   </span>
                 </div>
                 <form
@@ -1500,13 +1619,13 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
-                    placeholder={t.quiz.typePlaceholderWord}
-                    aria-label={t.quiz.typeAria}
+                    placeholder={t.practice.typePlaceholderWord}
+                    aria-label={t.practice.typeAria}
                     className="w-full rounded-[3px] border border-line-strong bg-paper px-4 py-3 text-center font-serif text-2xl text-ink outline-none placeholder:text-faint focus:border-ink disabled:opacity-60"
                   />
                   {!answered && (
                     <button type="submit" disabled={typed.trim() === ''} className="btn btn-primary">
-                      {t.quiz.typeCheck}
+                      {t.practice.typeCheck}
                     </button>
                   )}
                 </form>
@@ -1525,7 +1644,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 <div className="mx-auto mt-4 w-full max-w-sm">
                   <div
                     role="status"
-                    aria-label={t.quiz.composeAria}
+                    aria-label={t.practice.composeAria}
                     className={cx(
                       'flex min-h-[3.6rem] items-center justify-center rounded-[3px] border border-line-strong bg-paper px-4 py-2 font-jp text-3xl leading-none tracking-wide text-ink',
                       answered && 'opacity-60',
@@ -1535,7 +1654,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                       typed
                     ) : (
                       <span className="font-sans text-sm tracking-normal text-faint">
-                        {t.quiz.composeEmpty}
+                        {t.practice.composeEmpty}
                       </span>
                     )}
                   </div>
@@ -1546,8 +1665,8 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           type="button"
                           onClick={backspaceKana}
                           disabled={typed.length === 0}
-                          aria-label={t.quiz.composeBackspace}
-                          title={t.quiz.composeBackspace}
+                          aria-label={t.practice.composeBackspace}
+                          title={t.practice.composeBackspace}
                           className="btn btn-outline btn-sm"
                         >
                           ⌫
@@ -1559,7 +1678,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           className="btn btn-ghost btn-sm"
                         >
                           <TrashIcon className="h-3.5 w-3.5" />
-                          {t.quiz.composeClear}
+                          {t.practice.composeClear}
                         </button>
                         <button
                           type="button"
@@ -1567,14 +1686,14 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           disabled={typed.length === 0}
                           className="btn btn-primary btn-sm"
                         >
-                          {t.quiz.composeValidate}
+                          {t.practice.composeValidate}
                         </button>
                       </div>
 
                       <div className="mt-4 rounded-[3px] border border-line bg-paper p-2">
                         <div className="grid gap-1">
-                          {KANA_ROWS.hiragana
-                            .filter((r) => r.group === 'base')
+                          {KANA_ROWS[question.script]
+                            .filter((r) => r.group === 'base' || r.group === 'voiced')
                             .map((row) => (
                               <div key={row.id} className="grid grid-cols-5 gap-1">
                                 {row.cells.map((k, i) =>
@@ -1583,7 +1702,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                                       key={k.id}
                                       type="button"
                                       onClick={() => appendKana(k.kana)}
-                                      aria-label={t.quiz.composeKeyAria(k.kana)}
+                                      aria-label={t.practice.composeKeyAria(k.kana)}
                                       className="grid h-10 cursor-pointer place-items-center rounded-[3px] font-jp text-lg leading-none text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
                                     >
                                       {k.kana}
@@ -1594,6 +1713,18 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                                 )}
                               </div>
                             ))}
+                          {question.script === 'katakana' && (
+                            <div className="grid grid-cols-5 gap-1">
+                              <button
+                                type="button"
+                                onClick={() => appendKana('ー')}
+                                aria-label={t.practice.composeKeyAria('ー')}
+                                className="col-span-5 grid h-9 cursor-pointer place-items-center rounded-[3px] bg-ink/[0.05] font-jp text-lg leading-none text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
+                              >
+                                ー
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </>
@@ -1606,8 +1737,9 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
           {isMcq && (
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               {optionList.map((opt, i) => {
-                const isTarget = opt.kana === question.target.kana
-                const isChosen = outcome?.chosen?.kana === opt.kana
+                const isTarget = opt.id === question.target.id
+                const isChosen = outcome?.chosen?.id === opt.id
+                const optKana = opt.kana
                 const state = !answered ? 'idle' : isTarget ? 'correct' : isChosen ? 'wrong' : 'dim'
                 return (
                   <button
@@ -1638,9 +1770,9 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                       <span className="text-xl font-medium sm:text-2xl">{opt.romaji}</span>
                     ) : (
                       <span
-                        className={cx('font-jp leading-none', opt.kana.length > 1 ? 'text-3xl' : 'text-4xl')}
+                        className={cx('font-jp leading-none', optKana.length > 1 ? 'text-3xl' : 'text-3xl sm:text-4xl')}
                       >
-                        {opt.kana}
+                        {optKana}
                       </span>
                     )}
                     {state === 'correct' && (
@@ -1671,7 +1803,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
             <div
               role="dialog"
               aria-modal="true"
-              aria-label={wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
+              aria-label={wasCorrect ? t.practice.goodAnswer : t.practice.correctWas}
               className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain"
             >
               <div className="flex min-h-full flex-col justify-end p-3 pb-[calc(0.85rem+env(safe-area-inset-bottom))] sm:p-5">
@@ -1688,22 +1820,28 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                       wasCorrect ? 'text-jade' : 'text-shu',
                     )}
                   >
-                    {wasCorrect ? t.quiz.goodAnswer : t.quiz.correctWas}
+                    {wasCorrect ? t.practice.goodAnswer : t.practice.correctWas}
                   </p>
                   <p className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1">
                     <span
                       className={cx(
                         'font-serif leading-none font-medium text-ink',
-                        question.kind === 'word' || question.target.kana.length > 1 ? 'text-4xl' : 'text-5xl',
+                        question.kind === 'word'
+                          ? wordDisplay.length > 2
+                            ? 'text-3xl'
+                            : 'text-4xl'
+                          : question.target.kana.length > 1
+                            ? 'text-4xl'
+                            : 'text-5xl',
                       )}
                     >
-                      {question.target.kana}
+                      {question.kind === 'word' ? wordDisplay : question.target.kana}
                     </span>
                     <span className="font-serif text-2xl text-muted">{question.target.romaji}</span>
                   </p>
                   {question.kind === 'word' && (
                     <p className="mt-1.5 text-sm text-muted">
-                      {t.quiz.wordMeaningLine(
+                      {t.practice.wordMeaningLine(
                         question.target.emoji,
                         lang === 'fr' ? question.target.fr : question.target.en,
                       )}
@@ -1719,11 +1857,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                       data-advance-ignore="true"
                       onClick={() => speak(question.target.kana)}
                       className="btn btn-outline btn-sm"
-                      aria-label={t.quiz.listenAnswerAria}
-                      title={t.quiz.listenAnswerAria}
+                      aria-label={t.practice.listenAnswerAria}
+                      title={t.practice.listenAnswerAria}
                     >
                       <SpeakerIcon className="h-4 w-4" />
-                      {t.quiz.listenAnswer}
+                      {t.practice.listenAnswer}
                     </button>
                     {targetHasStrokes && (
                       <button
@@ -1732,11 +1870,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                         onClick={() => setShowWriting((v) => !v)}
                         aria-pressed={showWriting}
                         className={cx('btn btn-sm cursor-pointer', showWriting ? 'btn-primary' : 'btn-outline')}
-                        aria-label={t.quiz.showWritingAria}
-                        title={t.quiz.showWritingAria}
+                        aria-label={t.practice.showWritingAria}
+                        title={t.practice.showWritingAria}
                       >
                         <PenIcon className="h-4 w-4" />
-                        {t.quiz.showWriting}
+                        {t.practice.showWriting}
                       </button>
                     )}
                   </div>
@@ -1758,7 +1896,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     </div>
                   )}
 
-                  <p className="mt-4 text-xs text-faint">{t.quiz.clickHint}</p>
+                  <p className="mt-4 text-xs text-faint">{t.practice.clickHint}</p>
                 </div>
               </div>
             </div>
@@ -1789,37 +1927,38 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
 
     const message =
       pct === 100
-        ? t.quiz.done.perfect
+        ? t.practice.done.perfect
         : pct >= 80
-          ? t.quiz.done.great
+          ? t.practice.done.great
           : pct >= 60
-            ? t.quiz.done.good
-            : t.quiz.done.keepGoing
+            ? t.practice.done.good
+            : t.practice.done.keepGoing
 
-    const meaningOf = (w: Word): string => t.quiz.wordMeaningLine(w.emoji, lang === 'fr' ? w.fr : w.en)
+    const meaningOf = (w: Word): string => t.practice.wordMeaningLine(w.emoji, lang === 'fr' ? w.fr : w.en)
     const mistakeLine = (m: Answer): string => {
+      const q = m.question
       if (m.chosen) {
-        const suffix = m.question.kind === 'word' ? ` · ${meaningOf(m.chosen as Word)}` : ''
-        return t.quiz.answeredWrong(`${m.chosen.kana} (${m.chosen.romaji})${suffix}`)
+        const suffix = q.kind === 'word' ? ` · ${meaningOf(m.chosen as Word)}` : ''
+        return t.practice.answeredWrong(`${m.chosen.kana} (${m.chosen.romaji})${suffix}`)
       }
-      if (m.question.kind === 'kana') {
-        if (m.question.mode === 'kana-to-typing') {
+      if (q.kind === 'kana') {
+        if (q.mode === 'kana-to-typing') {
           const typedValue = m.typed ?? '—'
-          const typedKana = findKanaByRomaji(typedValue, m.question.target.script)
-          return t.quiz.answeredWrong(typedKana ? `${typedKana.kana} (${typedValue})` : typedValue)
+          const typedKana = findKanaByRomaji(typedValue, q.target.script)
+          return t.practice.answeredWrong(typedKana ? `${typedKana.kana} (${typedValue})` : typedValue)
         }
-        if (m.helped) return t.quiz.answeredHelp
-        return t.quiz.answeredDraw
+        if (m.helped) return t.practice.answeredHelp
+        return t.practice.answeredDraw
       }
-      if (m.question.mode === 'word-to-typing') {
+      if (q.mode === 'word-to-typing') {
         const typedValue = m.typed ?? '—'
         const matched = findWordByRomaji(typedValue)
-        return t.quiz.answeredWrong(
+        return t.practice.answeredWrong(
           matched ? `${matched.kana} (${typedValue}) · ${meaningOf(matched)}` : typedValue,
         )
       }
-      const composed = WORDS.find((w) => w.kana === m.typed)
-      return t.quiz.answeredWrong(
+      const composed = WORDS.find((w) => w.script === q.script && w.kana === m.typed)
+      return t.practice.answeredWrong(
         composed ? `${composed.kana} (${composed.romaji}) · ${meaningOf(composed)}` : (m.typed ?? '—'),
       )
     }
@@ -1828,7 +1967,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
       <div className="mx-auto w-full max-w-2xl px-5 py-9 sm:px-8">
         <div className="border border-line bg-surface">
           <div className="border-b border-line px-6 py-9 text-center">
-            <p className="label text-shu">{t.quiz.done.sessionDone}</p>
+            <p className="label text-shu">{t.practice.done.sessionDone}</p>
             <p className="mt-4 font-serif text-[4.25rem] leading-none font-semibold text-ink">
               {pct}
               <span className="ml-1 text-2xl font-normal text-faint">%</span>
@@ -1840,11 +1979,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 <p className="font-serif text-2xl text-ink tabular-nums">
                   {score}/{total}
                 </p>
-                <p className="label mt-1.5 text-faint">{t.quiz.done.correctAnswers}</p>
+                <p className="label mt-1.5 text-faint">{t.practice.done.correctAnswers}</p>
               </div>
               <div className="px-4 py-3">
                 <p className="font-serif text-2xl text-ink tabular-nums">{total - score}</p>
-                <p className="label mt-1.5 text-faint">{t.quiz.done.mistakes}</p>
+                <p className="label mt-1.5 text-faint">{t.practice.done.mistakes}</p>
               </div>
             </div>
           </div>
@@ -1852,16 +1991,16 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
           <div className="p-5 sm:p-6">
             {mistakes.length === 0 ? (
               <p className="border border-jade/35 bg-jade/[0.07] px-4 py-3 text-center text-sm text-jade">
-                {t.quiz.done.noMistakes}
+                {t.practice.done.noMistakes}
               </p>
             ) : (
               <>
                 <h2 className="mb-1 flex items-baseline gap-2 text-sm font-medium text-ink">
-                  {t.quiz.done.toReview}
+                  {t.practice.done.toReview}
                   <span className="text-xs font-normal text-faint">
                     {session.kind === 'kana'
-                      ? t.quiz.done.kanaCount(uniqueMistakes.length)
-                      : t.quiz.done.wordCount(uniqueMistakes.length)}
+                      ? t.practice.done.kanaCount(uniqueMistakes.length)
+                      : t.practice.done.wordCount(uniqueMistakes.length)}
                   </span>
                 </h2>
                 <ul className="max-h-80 divide-y divide-line overflow-y-auto pr-1">
@@ -1875,7 +2014,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                           {m.question.target.romaji}
                           {m.question.kind === 'word' && (
                             <span className="ml-1.5 font-normal text-muted">
-                              {t.quiz.wordMeaningLine(
+                              {t.practice.wordMeaningLine(
                                 m.question.target.emoji,
                                 lang === 'fr' ? m.question.target.fr : m.question.target.en,
                               )}
@@ -1904,12 +2043,12 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                   type="button"
                   onClick={() =>
                     session.kind === 'kana'
-                      ? start(session.config, uniqueMistakes as Kana[], t.quiz.reviewSession)
-                      : startWords(session.config, uniqueMistakes as Word[], t.quiz.reviewSession)
+                      ? start(session.config, uniqueMistakes as Kana[], t.practice.reviewSession)
+                      : startWords(session.config, uniqueMistakes as Word[], t.practice.reviewSession)
                   }
                   className="btn btn-primary flex-1"
                 >
-                  {t.quiz.done.reviewMistakes} ({uniqueMistakes.length})
+                  {t.practice.done.reviewMistakes} ({uniqueMistakes.length})
                 </button>
               )}
               <button
@@ -1921,7 +2060,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 }
                 className="btn btn-outline flex-1"
               >
-                {t.quiz.done.replay}
+                {t.practice.done.replay}
               </button>
               <button
                 type="button"
@@ -1932,7 +2071,7 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 }}
                 className="btn btn-ghost flex-1"
               >
-                {t.quiz.done.newSession}
+                {t.practice.done.newSession}
               </button>
             </div>
           </div>

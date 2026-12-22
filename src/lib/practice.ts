@@ -2,40 +2,42 @@ import { ALL_KANA, KANA_ROWS, type Kana, type KanaScript, type RowId } from '../
 import { getStrokes } from '../data/strokes'
 import { WORDS, type Word } from '../data/words'
 
-export type QuizMode =
+export type PracticeMode =
   | 'kana-to-romaji'
   | 'romaji-to-kana'
   | 'listen-to-kana'
   | 'kana-to-typing'
   | 'romaji-to-drawing'
 
-export type WordQuizMode =
+export type WordPracticeMode =
   | 'word-to-romaji'
   | 'romaji-to-word'
   | 'listen-to-word'
   | 'word-to-typing'
   | 'romaji-to-kana-typing'
 
-export interface QuizConfig {
+export interface PracticeConfig {
   /** Écritures incluses (hiragana et/ou katakana), cumulables */
   scripts: KanaScript[]
   /** Séries cochées, par écriture */
   rows: Record<KanaScript, RowId[]>
   /** Types de questions activés (au moins un) */
-  modes: QuizMode[]
+  modes: PracticeMode[]
 }
 
-export interface WordQuizConfig {
-  /** Mots cochés (ids) */
-  wordIds: string[]
+export interface WordPracticeConfig {
+  /** Écritures incluses pour les mots (hiragana et/ou katakana), cumulables */
+  scripts: KanaScript[]
+  /** Mots cochés, par écriture (chaque mot n'existe que dans son écriture réelle) */
+  words: Record<KanaScript, string[]>
   /** Types de questions de mots activés (au moins un) */
-  modes: WordQuizMode[]
+  modes: WordPracticeMode[]
 }
 
 export interface Question {
   kind: 'kana'
   key: string
-  mode: QuizMode
+  mode: PracticeMode
   target: Kana
   /** Choix proposés pour les QCM ; vide pour la saisie clavier et le dessin */
   options: Kana[]
@@ -44,15 +46,17 @@ export interface Question {
 export interface WordQuestion {
   kind: 'word'
   key: string
-  mode: WordQuizMode
+  mode: WordPracticeMode
   target: Word
+  /** Écriture dans laquelle le mot est présenté (hiragana ou katakana) */
+  script: KanaScript
   /** Choix proposés pour les QCM ; vide pour la saisie clavier et la composition */
   options: Word[]
 }
 
 export type AnyQuestion = Question | WordQuestion
 
-export const QUIZ_MODE_IDS: QuizMode[] = [
+export const PRACTICE_MODE_IDS: PracticeMode[] = [
   'kana-to-romaji',
   'romaji-to-kana',
   'listen-to-kana',
@@ -61,13 +65,13 @@ export const QUIZ_MODE_IDS: QuizMode[] = [
 ]
 
 /** Modes à choix multiples (les autres se répondent au clavier, à la composition ou au dessin) */
-export const MCQ_MODES: QuizMode[] = ['kana-to-romaji', 'romaji-to-kana', 'listen-to-kana']
+export const MCQ_MODES: PracticeMode[] = ['kana-to-romaji', 'romaji-to-kana', 'listen-to-kana']
 
-export function isMcqMode(mode: QuizMode): boolean {
+export function isMcqMode(mode: PracticeMode): boolean {
   return MCQ_MODES.includes(mode)
 }
 
-export const WORD_QUIZ_MODE_IDS: WordQuizMode[] = [
+export const WORD_PRACTICE_MODE_IDS: WordPracticeMode[] = [
   'word-to-romaji',
   'romaji-to-word',
   'listen-to-word',
@@ -75,9 +79,9 @@ export const WORD_QUIZ_MODE_IDS: WordQuizMode[] = [
   'romaji-to-kana-typing',
 ]
 
-export const WORD_MCQ_MODES: WordQuizMode[] = ['word-to-romaji', 'romaji-to-word', 'listen-to-word']
+export const WORD_MCQ_MODES: WordPracticeMode[] = ['word-to-romaji', 'romaji-to-word', 'listen-to-word']
 
-export function isWordMcqMode(mode: WordQuizMode): boolean {
+export function isWordMcqMode(mode: WordPracticeMode): boolean {
   return WORD_MCQ_MODES.includes(mode)
 }
 
@@ -95,7 +99,7 @@ export function shuffle<T>(items: T[]): T[] {
   return arr
 }
 
-export function getPool(cfg: Pick<QuizConfig, 'scripts' | 'rows'>): Kana[] {
+export function getPool(cfg: Pick<PracticeConfig, 'scripts' | 'rows'>): Kana[] {
   return cfg.scripts.flatMap((s) => {
     const rows = new Set<RowId>(cfg.rows[s])
     return KANA_ROWS[s]
@@ -179,7 +183,7 @@ function makeOptions(target: Kana, preferredPool: Kana[], distinctRomaji: boolea
  * qu'il faut). `poolOverride` restreint les kana interrogés (ex. révision des
  * erreurs).
  */
-export function buildQuestions(cfg: QuizConfig, poolOverride?: Kana[]): Question[] {
+export function buildQuestions(cfg: PracticeConfig, poolOverride?: Kana[]): Question[] {
   if (cfg.modes.length === 0) return []
   const fullPool = getPool(cfg)
   const basePool = poolOverride && poolOverride.length > 0 ? poolOverride : fullPool
@@ -197,7 +201,7 @@ export function buildQuestions(cfg: QuizConfig, poolOverride?: Kana[]): Question
   }
 
   // Modes : on alterne équitablement les types de questions cochés.
-  let modes: QuizMode[]
+  let modes: PracticeMode[]
   if (cfg.modes.length === 1) {
     const fixed = cfg.modes[0]
     modes = Array.from({ length: count }, () => fixed)
@@ -236,9 +240,8 @@ export function buildQuestions(cfg: QuizConfig, poolOverride?: Kana[]): Question
 
 /* ------------------------------- MOTS ------------------------------- */
 
-export function getWordPool(cfg: Pick<WordQuizConfig, 'wordIds'>): Word[] {
-  const ids = new Set(cfg.wordIds)
-  return WORDS.filter((w) => ids.has(w.id))
+export function getWordPool(cfg: Pick<WordPracticeConfig, 'scripts' | 'words'>): Word[] {
+  return WORDS.filter((w) => cfg.scripts.includes(w.script) && (cfg.words[w.script] ?? []).includes(w.id))
 }
 
 /** Vrai si la saisie clavier correspond au rōmaji attendu pour le mot */
@@ -262,6 +265,7 @@ function makeWordOptions(target: Word, preferredPool: Word[], distinctRomaji: bo
   const canTake = (w: Word) => {
     if (picked.length >= 3) return false
     if (w.id === target.id || seenKana.has(w.kana)) return false
+    if (w.script !== target.script) return false
     if (distinctRomaji && seenRomaji.has(w.romaji)) return false
     return true
   }
@@ -270,13 +274,13 @@ function makeWordOptions(target: Word, preferredPool: Word[], distinctRomaji: bo
     seenRomaji.add(w.romaji)
     picked.push(w)
   }
-  // 1) même thème dans les mots sélectionnés
+  // 1) même thème, même écriture, dans les mots sélectionnés
   for (const w of shuffle(preferredPool.filter((w) => w.theme === target.theme && canTake(w)))) {
     if (!canTake(w)) continue
     take(w)
     if (picked.length >= 3) break
   }
-  // 2) autres mots sélectionnés
+  // 2) autres mots sélectionnés de la même écriture
   if (picked.length < 3) {
     for (const w of shuffle(preferredPool.filter(canTake))) {
       if (!canTake(w)) continue
@@ -284,7 +288,7 @@ function makeWordOptions(target: Word, preferredPool: Word[], distinctRomaji: bo
       if (picked.length >= 3) break
     }
   }
-  // 3) à défaut, tous les mots
+  // 3) à défaut, tous les mots de la même écriture
   if (picked.length < 3) {
     for (const w of shuffle(WORDS.filter(canTake))) {
       if (!canTake(w)) continue
@@ -299,7 +303,7 @@ function makeWordOptions(target: Word, preferredPool: Word[], distinctRomaji: bo
  * Construit un lot de questions sur les mots (session illimitée).
  * `poolOverride` restreint les mots interrogés (ex. révision des erreurs).
  */
-export function buildWordQuestions(cfg: WordQuizConfig, poolOverride?: Word[]): WordQuestion[] {
+export function buildWordQuestions(cfg: WordPracticeConfig, poolOverride?: Word[]): WordQuestion[] {
   if (cfg.modes.length === 0) return []
   const fullPool = getWordPool(cfg)
   const basePool = poolOverride && poolOverride.length > 0 ? poolOverride : fullPool
@@ -315,7 +319,7 @@ export function buildWordQuestions(cfg: WordQuizConfig, poolOverride?: Word[]): 
     }
   }
 
-  let modes: WordQuizMode[]
+  let modes: WordPracticeMode[]
   if (cfg.modes.length === 1) {
     const fixed = cfg.modes[0]
     modes = Array.from({ length: count }, () => fixed)
@@ -334,9 +338,10 @@ export function buildWordQuestions(cfg: WordQuizConfig, poolOverride?: Word[]): 
     const mode = modes[i]
     return {
       kind: 'word',
-      key: `${batch}-${i}-${target.id}-${mode}`,
+      key: `${batch}-${i}-${target.id}-${target.script}-${mode}`,
       mode,
       target,
+      script: target.script,
       options: isWordMcqMode(mode)
         ? makeWordOptions(target, distractorPool, mode === 'word-to-romaji')
         : [],

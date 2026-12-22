@@ -9,7 +9,7 @@ import { ArrowRightIcon, ResetIcon, SpeakerIcon } from '../components/Icons'
 interface Props {
   stats: StatsMap
   onReset: () => void
-  onQuiz: () => void
+  onGoPractice: () => void
 }
 
 const TILE_STYLES: Record<Mastery, string> = {
@@ -19,7 +19,7 @@ const TILE_STYLES: Record<Mastery, string> = {
   3: 'bg-jade/[0.13] text-jade hover:bg-jade/[0.22]',
 }
 
-export function ProgressPage({ stats, onReset, onQuiz }: Props) {
+export function ProgressPage({ stats, onReset, onGoPractice }: Props) {
   const { t } = useI18n()
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -91,7 +91,7 @@ export function ProgressPage({ stats, onReset, onQuiz }: Props) {
             <p className="font-serif text-base text-ink">{t.progressPage.empty.title}</p>
             <p className="mt-1 max-w-xl text-sm text-muted">{t.progressPage.empty.body}</p>
           </div>
-          <button type="button" onClick={onQuiz} className="btn btn-primary shrink-0">
+          <button type="button" onClick={onGoPractice} className="btn btn-primary shrink-0">
             {t.progressPage.empty.cta}
             <ArrowRightIcon className="h-4 w-4" />
           </button>
@@ -184,7 +184,7 @@ export function ProgressPage({ stats, onReset, onQuiz }: Props) {
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="font-serif text-lg font-semibold text-ink">{t.progressPage.weakTitle}</h2>
             {weak.length > 0 && (
-              <button type="button" onClick={onQuiz} className="btn btn-outline btn-sm">
+              <button type="button" onClick={onGoPractice} className="btn btn-outline btn-sm">
                 {t.progressPage.practice}
                 <ArrowRightIcon className="h-3.5 w-3.5" />
               </button>

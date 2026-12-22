@@ -10,10 +10,10 @@ import { ArrowDownIcon, ArrowRightIcon, SpeakerIcon } from '../components/Icons'
 interface Props {
   stats: StatsMap
   onPractice: (kana: string) => void
-  onQuiz: () => void
+  onGoPractice: () => void
 }
 
-export function KanaPage({ stats, onPractice, onQuiz }: Props) {
+export function KanaPage({ stats, onPractice, onGoPractice }: Props) {
   const { t } = useI18n()
   const [script, setScript] = useState<KanaScript>('hiragana')
   const [selected, setSelected] = useState<Kana | null>(null)
@@ -112,7 +112,7 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
             </h1>
             <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted">{t.kanaPage.intro}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <button type="button" onClick={onQuiz} className="btn btn-primary">
+              <button type="button" onClick={onGoPractice} className="btn btn-primary">
                 {t.kanaPage.ctaQuiz}
                 <ArrowRightIcon className="h-4 w-4" />
               </button>

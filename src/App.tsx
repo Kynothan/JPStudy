@@ -4,7 +4,7 @@ import { Footer } from './components/Footer'
 import { BottomNav } from './components/BottomNav'
 import { KanaPage } from './pages/KanaPage'
 import { WritingPage } from './pages/WritingPage'
-import { QuizPage } from './pages/QuizPage'
+import { PracticePage } from './pages/PracticePage'
 import { ReadingPage } from './pages/ReadingPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { applyAnswer, loadStats, saveStats, type StatsMap } from './lib/progress'
@@ -14,7 +14,7 @@ export default function App() {
   const [route, setRoute] = useState<Route>(() => parseLocation())
   const [stats, setStats] = useState<StatsMap>(() => loadStats())
   const [writingTarget, setWritingTarget] = useState<string | null>(null)
-  const [quizPlaying, setQuizPlaying] = useState(false)
+  const [practicePlaying, setPracticePlaying] = useState(false)
 
   useEffect(() => {
     const onPop = () => setRoute(parseLocation())
@@ -68,15 +68,15 @@ export default function App() {
       <Header route={route} onNavigate={go} />
 
       <main className="flex-1">
-        {route === 'kana' && <KanaPage stats={stats} onPractice={openWriting} onQuiz={() => go('practice')} />}
+        {route === 'kana' && <KanaPage stats={stats} onPractice={openWriting} onGoPractice={() => go('practice')} />}
         {route === 'writing' && <WritingPage target={writingTarget} />}
-        {route === 'practice' && <QuizPage onStats={recordAnswer} onPlayingChange={setQuizPlaying} />}
+        {route === 'practice' && <PracticePage onStats={recordAnswer} onPlayingChange={setPracticePlaying} />}
         {route === 'reading' && <ReadingPage />}
-        {route === 'progress' && <ProgressPage stats={stats} onReset={resetStats} onQuiz={() => go('practice')} />}
+        {route === 'progress' && <ProgressPage stats={stats} onReset={resetStats} onGoPractice={() => go('practice')} />}
       </main>
 
       <Footer />
-      {!(route === 'practice' && quizPlaying) && <BottomNav route={route} onNavigate={go} />}
+      {!(route === 'practice' && practicePlaying) && <BottomNav route={route} onNavigate={go} />}
     </div>
   )
 }

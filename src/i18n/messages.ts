@@ -1,7 +1,7 @@
 import type { KanaScript, RowId } from '../data/kana'
 import type { ReadingRuleId } from '../data/reading'
 import type { WordThemeId } from '../data/words'
-import type { QuizMode, WordQuizMode } from '../lib/quiz'
+import type { PracticeMode, WordPracticeMode } from '../lib/practice'
 
 export type Lang = 'fr' | 'en'
 
@@ -211,7 +211,7 @@ export const fr = {
     } as Record<ReadingRuleId, { title: string; body: string }>,
   },
 
-  quiz: {
+  practice: {
     eyebrow: 'Entraînement · 練習',
     categoryLabel: 'Catégorie',
     categoryKana: 'Kana',
@@ -221,11 +221,12 @@ export const fr = {
     introWords:
       'Choisissez les mots et les types de questions : lire, retrouver, écouter, écrire la lecture ou écrire en japonais.',
     sectionWords: 'Mots à réviser',
-    wordPoolSummary: (words: number) =>
+    wordPoolSummary: (words: number, scripts: number) =>
       words === 0
         ? 'Aucun mot sélectionné'
-        : `${words} mot${words > 1 ? 's' : ''} sélectionné${words > 1 ? 's' : ''} · session illimitée`,
+        : `${words} mot${words > 1 ? 's' : ''} · ${scripts} écriture${scripts > 1 ? 's' : ''} · session illimitée`,
     wordPoolEmptyHint: 'Sélectionnez au moins un mot pour commencer.',
+    wordScriptEmptyHint: 'Choisissez au moins une écriture (hiragana ou katakana).',
     wordModes: {
       'word-to-romaji': {
         label: 'Lire un mot',
@@ -252,7 +253,7 @@ export const fr = {
         hint: 'Un mot est donné en rōmaji : composez-le avec les kana (pas de dessin).',
         prompt: 'Écrivez ce mot en japonais',
       },
-    } as Record<WordQuizMode, { label: string; hint: string; prompt: string }>,
+    } as Record<WordPracticeMode, { label: string; hint: string; prompt: string }>,
     drawNeedsStrokesHint:
       "Le dessin compare les traits : cochez au moins une série de base ou voisée (les combinaisons n'ont pas de tracé propre).",
     keyboardHintCompose: 'Touchez les kana pour composer le mot, puis validez.',
@@ -297,7 +298,7 @@ export const fr = {
         hint: "Une lecture s'affiche : dessinez le kana trait par trait (chaque trait est vérifié).",
         prompt: 'Dessinez le kana correspondant',
       },
-    } as Record<QuizMode, { label: string; hint: string; prompt: string }>,
+    } as Record<PracticeMode, { label: string; hint: string; prompt: string }>,
     noVoiceWarning:
       "Aucune voix japonaise détectée sur cet appareil : le mode « Écoute » risque d'être muet. Vous pouvez installer une voix japonaise dans les paramètres linguistiques du système.",
     poolSummary: (kana: number) =>
@@ -644,7 +645,7 @@ export const en: Messages = {
     },
   },
 
-  quiz: {
+  practice: {
     eyebrow: 'Practice · 練習',
     categoryLabel: 'Category',
     categoryKana: 'Kana',
@@ -654,11 +655,12 @@ export const en: Messages = {
     introWords:
       'Pick the words and question types: read, match, listen, type the reading or write in Japanese.',
     sectionWords: 'Words to review',
-    wordPoolSummary: (words: number) =>
+    wordPoolSummary: (words: number, scripts: number) =>
       words === 0
         ? 'No word selected'
-        : `${words} word${words > 1 ? 's' : ''} selected · unlimited session`,
+        : `${words} word${words > 1 ? 's' : ''} · ${scripts} script${scripts > 1 ? 's' : ''} · unlimited session`,
     wordPoolEmptyHint: 'Select at least one word to start.',
+    wordScriptEmptyHint: 'Pick at least one script (hiragana or katakana).',
     wordModes: {
       'word-to-romaji': {
         label: 'Read a word',
@@ -730,7 +732,7 @@ export const en: Messages = {
         hint: 'A reading appears: draw the kana stroke by stroke (each stroke is checked).',
         prompt: 'Draw the kana for this reading',
       },
-    } as Record<QuizMode, { label: string; hint: string; prompt: string }>,
+    } as Record<PracticeMode, { label: string; hint: string; prompt: string }>,
     noVoiceWarning:
       "No Japanese voice found on this device, so Listen mode may be silent. You can add one in your system language settings.",
     poolSummary: (kana: number) =>
