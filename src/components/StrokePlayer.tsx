@@ -56,9 +56,10 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
     setStep((s) => Math.min(total, s + 1))
   }
 
-  const stop = () => {
-    setPlaying(false)
+  // Rejoue le tracé depuis le début (relance la lecture en boucle)
+  const replay = () => {
     setStep(0)
+    setPlaying(true)
   }
 
   const playLabel = playing ? t.strokes.pause : t.strokes.play
@@ -114,10 +115,10 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
           <ChevronRightIcon className="h-4 w-4" />
         </IconButton>
         <IconButton
-          onClick={stop}
-          disabled={step === 0 && !playing}
-          aria-label={t.strokes.stop}
-          title={t.strokes.stop}
+          onClick={replay}
+          disabled={total === 0}
+          aria-label={t.strokes.replay}
+          title={t.strokes.replay}
         >
           <ResetIcon className="h-4 w-4" />
         </IconButton>

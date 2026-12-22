@@ -52,8 +52,9 @@ export function WritingPage({ target }: Props) {
   }
 
   const chooseKana = (ch: string) => {
-    if (ch === selectedChar) return
     setSelectedChar(ch)
+    // On entend le kana choisi (même s'il était déjà sélectionné)
+    speak(ch)
   }
 
   return (
