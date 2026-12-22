@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ALL_KANA, KANA_ROWS, SCRIPTS, SCRIPT_KANA, type Kana } from '../data/kana'
+import { ALL_KANA, KANA_ROWS, SCRIPTS, SCRIPT_KANA } from '../data/kana'
+import { WORDS, wordsOfScript } from '../data/words'
 import { accuracyOf, masteryOf, type Mastery, type StatsMap } from '../lib/progress'
 import { speak } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
@@ -20,36 +21,56 @@ const TILE_STYLES: Record<Mastery, string> = {
 }
 
 export function ProgressPage({ stats, onReset, onGoPractice }: Props) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [confirmReset, setConfirmReset] = useState(false)
 
   const totalKana = ALL_KANA.length
-  const discovered = ALL_KANA.filter((k) => (stats[k.id]?.seen ?? 0) > 0).length
-  const mastered = ALL_KANA.filter((k) => masteryOf(stats[k.id]) === 3).length
-  const totalAttempts = ALL_KANA.reduce((n, k) => n + (stats[k.id]?.seen ?? 0), 0)
-  const totalCorrect = ALL_KANA.reduce((n, k) => n + (stats[k.id]?.correct ?? 0), 0)
+  const totalWords = WORDS.length
+  const totalItems = totalKana + totalWords
+  const discovered =
+    ALL_KANA.filter((k) => (stats[k.id]?.seen ?? 0) > 0).length +
+    WORDS.filter((w) => (stats[w.id]?.seen ?? 0) > 0).length
+  const mastered =
+    ALL_KANA.filter((k) => masteryOf(stats[k.id]) === 3).length +
+    WORDS.filter((w) => masteryOf(stats[w.id]) === 3).length
+  const totalAttempts =
+    ALL_KANA.reduce((n, k) => n + (stats[k.id]?.seen ?? 0), 0) +
+    WORDS.reduce((n, w) => n + (stats[w.id]?.seen ?? 0), 0)
+  const totalCorrect =
+    ALL_KANA.reduce((n, k) => n + (stats[k.id]?.correct ?? 0), 0) +
+    WORDS.reduce((n, w) => n + (stats[w.id]?.correct ?? 0), 0)
   const globalAccuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null
 
-  const weak: { kana: Kana; accuracy: number; seen: number }[] = ALL_KANA.flatMap((k) => {
-    const st = stats[k.id]
-    if (!st || st.seen < 1) return []
-    const acc = Math.round((st.correct / st.seen) * 100)
-    if (acc >= 80) return []
-    return [{ kana: k, accuracy: acc, seen: st.seen }]
-  })
-    .sort((a, b) => a.accuracy - b.accuracy || b.seen - a.seen || a.kana.romaji.localeCompare(b.kana.romaji))
+  const weakItems = [
+    ...ALL_KANA.map((k) => ({ id: k.id, kana: k.kana, romaji: k.romaji, meaning: '' })),
+    ...WORDS.map((w) => ({
+      id: w.id,
+      kana: w.kana,
+      romaji: w.romaji,
+      meaning: t.practice.wordMeaningLine(w.emoji, lang === 'fr' ? w.fr : w.en),
+    })),
+  ]
+  const weak = weakItems
+    .flatMap((item) => {
+      const st = stats[item.id]
+      if (!st || st.seen < 1) return []
+      const acc = Math.round((st.correct / st.seen) * 100)
+      if (acc >= 80) return []
+      return [{ ...item, accuracy: acc, seen: st.seen }]
+    })
+    .sort((a, b) => a.accuracy - b.accuracy || b.seen - a.seen || a.romaji.localeCompare(b.romaji))
     .slice(0, 8)
 
   const statCards: { label: string; value: string; sub: string }[] = [
     {
       label: t.progressPage.cards.discovered,
       value: `${discovered}`,
-      sub: t.progressPage.cards.ofTotal(totalKana),
+      sub: t.progressPage.cards.ofTotal(totalItems),
     },
     {
       label: t.progressPage.cards.mastered,
       value: `${mastered}`,
-      sub: t.progressPage.cards.ofTotal(totalKana),
+      sub: t.progressPage.cards.ofTotal(totalItems),
     },
     {
       label: t.progressPage.cards.accuracy,
@@ -168,6 +189,77 @@ export function ProgressPage({ stats, onReset, onGoPractice }: Props) {
         })}
       </div>
 
+      {/* Mots : mêmes tuiles de maîtrise que les kana */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        {SCRIPTS.map((sc) => {
+          const items = wordsOfScript(sc)
+          const wordMastered = items.filter((w) => masteryOf(stats[w.id]) === 3).length
+          const wordSeen = items.filter((w) => (stats[w.id]?.seen ?? 0) > 0).length
+          const accent = sc === 'hiragana' ? 'text-shu' : 'text-ai'
+          const fill = sc === 'hiragana' ? 'bg-shu' : 'bg-ai'
+          const pct = items.length > 0 ? Math.round((wordMastered / items.length) * 100) : 0
+          return (
+            <section key={sc} className="card p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <span className={cx('font-serif text-3xl leading-none font-semibold', accent)}>
+                    {SCRIPT_KANA[sc]}
+                  </span>
+                  <div>
+                    <h2 className="font-serif text-base leading-tight font-semibold text-ink">
+                      {sc === 'hiragana' ? t.progressPage.wordsHiragana : t.progressPage.wordsKatakana}
+                    </h2>
+                    <p className="mt-1 text-xs text-faint">
+                      {t.progressPage.scriptSeen(wordSeen, wordMastered, items.length)}
+                    </p>
+                  </div>
+                </div>
+                <span className={cx('font-serif text-2xl leading-none font-semibold tabular-nums', accent)}>
+                  {pct}
+                  <span className="text-sm font-normal">%</span>
+                </span>
+              </div>
+
+              <div className="mt-4 h-[3px] overflow-hidden bg-ink/10">
+                <div
+                  className={cx('h-full transition-[width] duration-500', fill)}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+                {items.map((w) => {
+                  const st = stats[w.id]
+                  const level = masteryOf(st)
+                  const acc = accuracyOf(st)
+                  const statsText =
+                    st && st.seen > 0 && acc !== null
+                      ? t.progressPage.tileStats(st.correct, st.seen, acc)
+                      : ''
+                  const tip = t.progressPage.tileTitle(w.kana, w.romaji, t.mastery[level], statsText)
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => speak(w.kana)}
+                      title={tip}
+                      aria-label={t.progressPage.tileAria(w.kana, w.romaji, t.mastery[level])}
+                      className={cx(
+                        'grid min-h-11 cursor-pointer place-items-center rounded-[3px] px-1 py-1.5 font-jp leading-tight font-medium transition-colors duration-150',
+                        w.kana.length > 3 ? 'text-[11px]' : w.kana.length > 2 ? 'text-[13px]' : 'text-base',
+                        TILE_STYLES[level],
+                      )}
+                    >
+                      {w.kana}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
         <span className="label text-faint">{t.progressPage.legend}</span>
         {([0, 1, 2, 3] as Mastery[]).map((level) => (
@@ -198,11 +290,14 @@ export function ProgressPage({ stats, onReset, onGoPractice }: Props) {
             </p>
           ) : (
             <ul className="divide-y divide-line">
-              {weak.map(({ kana, accuracy, seen }) => (
-                <li key={kana.id} className="flex items-center gap-3 py-2.5">
-                  <span className="font-jp text-2xl leading-none text-ink">{kana.kana}</span>
+              {weak.map(({ id, kana, romaji, meaning, accuracy, seen }) => (
+                <li key={id} className="flex items-center gap-3 py-2.5">
+                  <span className="font-jp text-2xl leading-none text-ink">{kana}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-ink">{kana.romaji}</p>
+                    <p className="text-sm font-medium text-ink">
+                      {romaji}
+                      {meaning && <span className="ml-1.5 font-normal text-muted">{meaning}</span>}
+                    </p>
                     <p className="text-[11px] text-faint">{t.progressPage.weakAnswers(seen)}</p>
                   </div>
                   <span
@@ -215,8 +310,8 @@ export function ProgressPage({ stats, onReset, onGoPractice }: Props) {
                   </span>
                   <button
                     type="button"
-                    onClick={() => speak(kana.kana)}
-                    aria-label={t.voice.testAria(kana.kana)}
+                    onClick={() => speak(kana)}
+                    aria-label={t.voice.testAria(kana)}
                     className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
                   >
                     <SpeakerIcon className="h-4 w-4" />

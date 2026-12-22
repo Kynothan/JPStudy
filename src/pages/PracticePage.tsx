@@ -50,7 +50,7 @@ import {
 } from '../components/Icons'
 
 interface Props {
-  onStats: (kanaId: string, correct: boolean) => void
+  onStats: (itemId: string, correct: boolean) => void
   /** Signale au parent qu'une session est en cours (masque la barre de navigation basse). */
   onPlayingChange?: (playing: boolean) => void
 }
@@ -435,7 +435,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
     const entry: Answer = { question, chosen, correct, typed: typedValue, helped }
     setOutcome(entry)
     setAnswers((prev) => [...prev, entry])
-    if (question.kind === 'kana') onStats(question.target.id, correct)
+    onStats(question.target.id, correct)
     // Pas d'enchaînement automatique : le retour reste affiché jusqu'à un clic
     // n'importe où sur l'écran (ou Entrée). On n'arme le clic qu'après la fin de
     // l'événement en cours, pour que le clic qui vient de répondre ne compte pas.
@@ -1071,7 +1071,10 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                                         <button
                                           key={w.id}
                                           type="button"
-                                          onClick={() => toggleWord(sc, w.id)}
+                                          onClick={() => {
+                                            if (!active) speak(w.kana)
+                                            toggleWord(sc, w.id)
+                                          }}
                                           aria-pressed={active}
                                           className={cx(
                                             'choice group flex items-center gap-2 px-2 py-1.5 text-left',

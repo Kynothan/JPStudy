@@ -55,8 +55,8 @@ export default function App() {
     [navigate],
   )
 
-  const recordAnswer = useCallback((kanaId: string, correct: boolean) => {
-    setStats((prev) => applyAnswer(prev, kanaId, correct))
+  const recordAnswer = useCallback((itemId: string, correct: boolean) => {
+    setStats((prev) => applyAnswer(prev, itemId, correct))
   }, [])
 
   const resetStats = useCallback(() => {

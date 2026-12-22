@@ -367,12 +367,12 @@ export const fr = {
 
   progressPage: {
     eyebrow: 'Progression · 進捗',
-    title: 'Votre parcours kana',
+    title: 'Votre parcours kana & mots',
     intro:
-      'Les statistiques sont calculées à partir de vos réponses aux quiz et enregistrées uniquement dans ce navigateur.',
+      'Les statistiques sont calculées à partir de vos réponses aux quiz (kana et mots) et enregistrées uniquement dans ce navigateur.',
     cards: {
-      discovered: 'Kana découverts',
-      mastered: 'Kana maîtrisés',
+      discovered: 'Kana & mots découverts',
+      mastered: 'Kana & mots maîtrisés',
       accuracy: 'Précision',
       answers: 'Réponses données',
       ofTotal: (total: number) => `sur ${total}`,
@@ -381,7 +381,7 @@ export const fr = {
     },
     empty: {
       title: "Aucune réponse enregistrée pour l'instant",
-      body: "Lancez votre premier entraînement : les kana travaillés apparaîtront ici avec leur niveau de maîtrise.",
+      body: "Lancez votre premier entraînement : les kana et les mots travaillés apparaîtront ici avec leur niveau de maîtrise.",
       cta: 'Lancer un entraînement',
     },
     scriptSeen: (seen: number, mastered: number, total: number) =>
@@ -392,17 +392,19 @@ export const fr = {
       `${correct}/${seen} réussites (${accuracy} %)`,
     tileAria: (kana: string, romaji: string, mastery: string) =>
       `${kana} (${romaji}) — ${mastery}. Écouter`,
-    clickHint: "Cliquez sur un kana pour l'écouter.",
+    clickHint: "Cliquez sur un kana ou un mot pour l'écouter.",
     legend: 'Légende',
-    weakTitle: 'Kana à revoir en priorité',
+    wordsHiragana: 'Mots en hiragana',
+    wordsKatakana: 'Mots en katakana',
+    weakTitle: 'À revoir en priorité',
     weakEmptyNoData:
-      "Pas encore de données : vos kana fragiles s'afficheront après quelques quiz.",
-    weakEmptyGood: 'Aucun kana sous 80 % de réussite. Continuez comme ça !',
+      "Pas encore de données : vos kana et mots fragiles s'afficheront après quelques quiz.",
+    weakEmptyGood: 'Aucun kana ni mot sous 80 % de réussite. Continuez comme ça !',
     weakAnswers: (n: number) => `${n} réponse${n > 1 ? 's' : ''}`,
     practice: "S'entraîner",
     resetTitle: 'Réinitialiser',
     resetBody:
-      'Efface toutes les statistiques enregistrées dans ce navigateur (kana découverts, précision, erreurs). Cette action est irréversible.',
+      'Efface toutes les statistiques enregistrées dans ce navigateur (kana et mots découverts, précision, erreurs). Cette action est irréversible.',
     resetConfirm: 'Oui, tout effacer',
     resetCancel: 'Annuler',
     resetButton: 'Réinitialiser ma progression',
@@ -799,12 +801,12 @@ export const en: Messages = {
 
   progressPage: {
     eyebrow: 'Progress · 進捗',
-    title: 'Your kana progress',
+    title: 'Your kana & words progress',
     intro:
-      'Stats are computed from your quiz answers and stored only in this browser.',
+      'Stats are computed from your quiz answers (kana and words) and stored only in this browser.',
     cards: {
-      discovered: 'Kana seen',
-      mastered: 'Kana mastered',
+      discovered: 'Kana & words seen',
+      mastered: 'Kana & words mastered',
       accuracy: 'Accuracy',
       answers: 'Answers given',
       ofTotal: (total: number) => `of ${total}`,
@@ -813,7 +815,7 @@ export const en: Messages = {
     },
     empty: {
       title: 'No answers recorded yet',
-      body: 'Start your first quiz: the kana you work on will show up here with their mastery level.',
+      body: 'Start your first quiz: the kana and words you work on will show up here with their mastery level.',
       cta: 'Start a quiz',
     },
     scriptSeen: (seen: number, mastered: number, total: number) =>
@@ -824,16 +826,18 @@ export const en: Messages = {
       `${correct}/${seen} correct (${accuracy}%)`,
     tileAria: (kana: string, romaji: string, mastery: string) =>
       `${kana} (${romaji}) — ${mastery}. Listen`,
-    clickHint: 'Click a kana to hear it.',
+    clickHint: 'Click a kana or a word to hear it.',
     legend: 'Legend',
-    weakTitle: 'Kana to review first',
-    weakEmptyNoData: 'No data yet: your weak kana will show up after a few quizzes.',
-    weakEmptyGood: 'No kana below 80% accuracy. Keep it up!',
+    wordsHiragana: 'Hiragana words',
+    wordsKatakana: 'Katakana words',
+    weakTitle: 'Review first',
+    weakEmptyNoData: 'No data yet: your weak kana and words will show up after a few quizzes.',
+    weakEmptyGood: 'No kana or word below 80% accuracy. Keep it up!',
     weakAnswers: (n: number) => `${n} answer${n > 1 ? 's' : ''}`,
     practice: 'Practise',
     resetTitle: 'Reset',
     resetBody:
-      'Erases every stat stored in this browser (seen kana, accuracy, mistakes). This cannot be undone.',
+      'Erases every stat stored in this browser (seen kana and words, accuracy, mistakes). This cannot be undone.',
     resetConfirm: 'Yes, erase everything',
     resetCancel: 'Cancel',
     resetButton: 'Reset my progress',
