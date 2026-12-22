@@ -97,7 +97,7 @@ export function QuizPage({ onStats }: Props) {
   useEffect(() => {
     if (stage !== 'playing' || !question) return
     if (question.mode === 'listen-to-kana') {
-      const t = window.setTimeout(() => speak(question.target.kana), 220)
+      const t = window.setTimeout(() => speak(question.target.kana), 300)
       return () => window.clearTimeout(t)
     }
   }, [stage, question])

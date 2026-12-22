@@ -7,7 +7,8 @@ export function Footer() {
           Progression enregistrée dans votre navigateur.
         </p>
         <p className="sm:text-right">
-          Audio : synthèse vocale du navigateur (ja-JP). Tracés :{' '}
+          Audio : synthèse vocale du navigateur (ja-JP), voix et vitesse réglables via l'icône haut-parleur.
+          Tracés :{' '}
           <a
             href="https://kanjivg.tagaini.net"
             target="_blank"

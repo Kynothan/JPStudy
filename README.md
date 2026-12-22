@@ -7,7 +7,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 ## Fonctionnalités
 
 - **Tableaux gojūon interactifs** — hiragana et katakana, organisés par séries (voyelles, K, S, T, N, H, M, Y, R, W, ん). Clic sur un kana → fiche détaillée.
-- **Audio** — prononciation de chaque kana et de chaque série via la synthèse vocale `ja-JP` du navigateur (aucun fichier audio à héberger).
+- **Audio** — prononciation de chaque kana et de chaque série via la synthèse vocale `ja-JP` du navigateur (aucun fichier audio à héberger). La voix la plus naturelle est choisie automatiquement (voix neuronales « Natural/Neural » en priorité, puis Google, avant les voix système), avec un **sélecteur de voix et un réglage de vitesse** (0,4× à 1,1×, vitesse par défaut 0,75× pour un kana et 0,79× pour une série) accessibles par l'icône haut-parleur de l'en-tête.
 - **Ordre des traits animé** — tracés SVG issus de [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0), avec lecture automatique, trait par trait.
 - **Entraînement à l'écriture** — case de tracé au doigt ou à la souris (canvas) avec modèle en filigrane masquable.
 - **Quiz** — trois modes (Kana → Rōmaji, Rōmaji → Kana, Écoute → Kana) ou mode Mix, filtres par écriture et par séries, 10/20/30 questions, révision des erreurs, raccourcis clavier 1–4.
