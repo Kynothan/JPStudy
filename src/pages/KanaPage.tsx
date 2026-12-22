@@ -6,7 +6,7 @@ import { useI18n } from '../i18n/I18nContext'
 import { cx, MasteryDot } from '../components/ui'
 import { MacronText } from '../components/MacronText'
 import { KanaDetail } from '../components/KanaDetail'
-import { ArrowDownIcon, ArrowRightIcon, SpeakerIcon } from '../components/Icons'
+import { ArrowDownIcon, ArrowRightIcon, HeartIcon, SpeakerIcon } from '../components/Icons'
 
 interface Props {
   stats: StatsMap
@@ -183,6 +183,34 @@ export function KanaPage({ stats, onPractice, onGoPractice }: Props) {
                 </span>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Petit bloc : site gratuit, soutien possible sur Ko-fi */}
+      <section className="border-b border-line">
+        <div className="wrap py-6 sm:py-7">
+          <div className="flex flex-col gap-4 border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-[3px] border border-shu/40 bg-shu/[0.07] text-shu">
+                <HeartIcon className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="font-serif text-base leading-tight font-semibold text-ink sm:text-lg">
+                  {t.kanaPage.supportTitle}
+                </h2>
+                <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-muted">{t.kanaPage.supportBody}</p>
+              </div>
+            </div>
+            <a
+              href="https://ko-fi.com/kynothan"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[3px] border border-shu/50 bg-shu/[0.08] px-4 py-2.5 text-sm font-semibold text-shu transition-colors hover:bg-shu hover:text-on-shu"
+            >
+              <HeartIcon className="h-4 w-4" />
+              {t.kanaPage.supportCta}
+            </a>
           </div>
         </div>
       </section>

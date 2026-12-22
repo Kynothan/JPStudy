@@ -20,6 +20,8 @@ export const fr = {
     mainAria: 'Navigation principale',
     homeAria: 'JPStudy — accueil',
     brandSub: 'Kana · かな',
+    support: 'Soutenir',
+    supportAria: 'Soutenir le site sur Ko-fi',
   },
   common: {
     listen: 'Écouter',
@@ -121,8 +123,11 @@ export const fr = {
     kanaAria: (kana: string, romaji: string) => `${kana} — ${romaji}`,
     legendNote:
       'Le point en haut à droite de chaque case indique votre progression : or = en cours, indigo = en bonne voie, vert = maîtrisé.',
+    supportTitle: 'Un site gratuit, sans publicité',
+    supportBody:
+      "JPStudy est gratuit et sans publicité. Vous pouvez soutenir sa création en m'offrant un café sur Ko-fi.",
+    supportCta: 'Soutenir sur Ko-fi',
   },
-
   detail: {
     dialogAria: (kana: string) => `Détails du kana ${kana}`,
     alt: 'Aussi transcrit',
@@ -438,6 +443,9 @@ export const fr = {
       'Apprendre les kana, un trait à la fois. Progression enregistrée dans votre navigateur.',
     strokesCredit: 'Tracés :',
     licence: 'CC BY-SA 3.0',
+    support: 'Soutenir le site sur Ko-fi',
+    createdBy: 'Créé par',
+    sourceAria: 'Code source sur GitHub',
   },
 }
 
@@ -458,6 +466,8 @@ export const en: Messages = {
     mainAria: 'Main navigation',
     homeAria: 'JPStudy — home',
     brandSub: 'Kana · かな',
+    support: 'Support',
+    supportAria: 'Support the site on Ko-fi',
   },
   common: {
     listen: 'Listen',
@@ -559,8 +569,11 @@ export const en: Messages = {
     kanaAria: (kana: string, romaji: string) => `${kana} — ${romaji}`,
     legendNote:
       'The dot in the top-right corner of each cell shows your progress: gold = learning, indigo = getting there, green = mastered.',
+    supportTitle: 'A free site, no ads',
+    supportBody:
+      "JPStudy is free and ad-free. You can support its creation by buying me a coffee on Ko-fi.",
+    supportCta: 'Support on Ko-fi',
   },
-
   detail: {
     dialogAria: (kana: string) => `Details for the kana ${kana}`,
     alt: 'Also written',
@@ -870,6 +883,9 @@ export const en: Messages = {
     tagline: 'Learn the kana, one stroke at a time. Progress is saved in your browser.',
     strokesCredit: 'Stroke data:',
     licence: 'CC BY-SA 3.0',
+    support: 'Support the site on Ko-fi',
+    createdBy: 'Created by',
+    sourceAria: 'Source code on GitHub',
   },
 }
 

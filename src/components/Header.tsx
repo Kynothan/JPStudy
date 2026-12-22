@@ -3,7 +3,9 @@ import { ROUTE_IDS, type Route } from '../routes'
 import { LANGS, useI18n } from '../i18n/I18nContext'
 import { THEME_PREFS, useTheme } from '../theme/ThemeContext'
 import { VoiceSettings } from './VoiceSettings'
-import { MoonIcon, SunIcon, SystemIcon } from './Icons'
+import { HeartIcon, MoonIcon, SunIcon, SystemIcon } from './Icons'
+
+const KOFI_URL = 'https://ko-fi.com/kynothan'
 
 interface Props {
   route: Route
@@ -85,13 +87,13 @@ export function Header({ route, onNavigate }: Props) {
         <button
           type="button"
           onClick={() => onNavigate('kana')}
-          className="group flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
+          className="group flex shrink-0 cursor-pointer items-center gap-2.5 text-left"
           aria-label={t.nav.homeAria}
         >
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[3px] bg-shu font-serif text-[17px] leading-none font-bold text-on-shu">
             あ
           </span>
-          <span className="min-w-0 leading-tight">
+          <span className="hidden min-w-0 leading-tight min-[420px]:block">
             <span className="block font-serif text-[17px] font-semibold tracking-tight whitespace-nowrap text-ink">
               JPStudy
             </span>
@@ -101,7 +103,19 @@ export function Header({ route, onNavigate }: Props) {
           </span>
         </button>
 
-        <nav className="ml-auto hidden items-center self-stretch md:flex" aria-label={t.nav.mainAria}>
+        <a
+          href={KOFI_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.nav.supportAria}
+          title={t.nav.supportAria}
+          className="hidden h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px] border border-shu/55 bg-shu/[0.10] px-3 text-xs font-semibold text-shu transition-colors hover:bg-shu hover:text-on-shu lg:inline-flex"
+        >
+          <HeartIcon className="h-4 w-4 shrink-0" />
+          {t.nav.support}
+        </a>
+
+        <nav className="ml-auto hidden items-center self-stretch lg:flex" aria-label={t.nav.mainAria}>
           {ROUTE_IDS.map((id) => {
             const active = route === id
             return (
@@ -121,7 +135,18 @@ export function Header({ route, onNavigate }: Props) {
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-3">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-3">
+          <a
+            href={KOFI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t.nav.supportAria}
+            title={t.nav.supportAria}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[3px] border border-shu/55 bg-shu/[0.10] px-2 text-xs font-semibold text-shu transition-colors hover:bg-shu hover:text-on-shu sm:h-9 sm:px-2.5 lg:hidden"
+          >
+            <HeartIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">{t.nav.support}</span>
+          </a>
           <LangSwitch />
           <ThemeSwitch />
           <VoiceSettings />
