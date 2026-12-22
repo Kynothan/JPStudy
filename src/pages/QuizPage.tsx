@@ -829,7 +829,17 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
             {/* Dessiner le kana : chaque trait est vérifié automatiquement */}
             {question.mode === 'romaji-to-drawing' && (
               <div className="py-2">
-                <div className="flex items-center justify-center gap-4 pb-3">
+                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pb-3">
+                  <span
+                    className={cx(
+                      'label rounded-[3px] border px-2 py-1 text-[10px] leading-none',
+                      question.target.script === 'hiragana'
+                        ? 'border-shu/45 bg-shu/[0.07] text-shu'
+                        : 'border-ai/45 bg-ai/[0.07] text-ai',
+                    )}
+                  >
+                    {t.scripts[question.target.script].name}
+                  </span>
                   <span className="font-serif text-4xl leading-none font-medium text-ink sm:text-5xl">
                     {question.target.romaji}
                   </span>
@@ -851,13 +861,17 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                     kana={question.key}
                     showGuide={false}
                     ariaLabel={t.quiz.drawAria}
+                    accent={question.target.script === 'hiragana' ? 'shu' : 'ai'}
                     onStrokesChange={setDrawStrokes}
                     onStrokeEnd={handleDrawStroke}
                   />
                   {drawHelp && drawRefSvg && !answered && (
                     <svg
                       viewBox={drawRefSvg.vb}
-                      className="pointer-events-none absolute inset-0 h-full w-full text-shu/50"
+                      className={cx(
+                        'pointer-events-none absolute inset-0 h-full w-full',
+                        question.target.script === 'hiragana' ? 'text-shu/50' : 'text-ai/50',
+                      )}
                       aria-hidden="true"
                     >
                       <path

@@ -92,6 +92,7 @@ export function WritingPage({ target }: Props) {
             ref={padRef}
             kana={kana.kana}
             showGuide={showGuide}
+            accent={kana.script === 'hiragana' ? 'shu' : 'ai'}
             onStrokesChange={setStrokeCount}
           />
 

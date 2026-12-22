@@ -1,13 +1,15 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useI18n } from '../i18n/I18nContext'
-import { GuideGrid } from './ui'
+import { cx, GuideGrid } from './ui'
 
 interface Props {
   kana: string
   showGuide: boolean
   /** Libellé d'accessibilité de la zone de tracé (sinon : « Zone de tracé pour le kana X ») */
   ariaLabel?: string
+  /** Couleur de l'encre : shu (vermillon, hiragana) ou ai (bleu, katakana) */
+  accent?: 'shu' | 'ai'
   /** Appelé à chaque changement du nombre de traits dessinés */
   onStrokesChange?: (count: number) => void
   /** Appelé à la fin d'un trait ; renvoyer false pour rejeter le trait (il est retiré) */
@@ -36,7 +38,7 @@ function strokeWidth(stroke: Stroke, canvasWidth: number): number {
 
 /** Zone de tracé libre : un canvas transparent par-dessus un modèle en filigrane. */
 export const WritingPad = forwardRef<WritingPadHandle, Props>(function WritingPad(
-  { kana, showGuide, ariaLabel, onStrokesChange, onStrokeEnd },
+  { kana, showGuide, ariaLabel, accent = 'shu', onStrokesChange, onStrokeEnd },
   ref,
 ) {
   const { t } = useI18n()
@@ -225,7 +227,10 @@ export const WritingPad = forwardRef<WritingPadHandle, Props>(function WritingPa
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="absolute inset-0 h-full w-full cursor-crosshair touch-none text-shu"
+        className={cx(
+          'absolute inset-0 h-full w-full cursor-crosshair touch-none',
+          accent === 'ai' ? 'text-ai' : 'text-shu',
+        )}
         aria-label={ariaLabel ?? t.writingPage.padAria(kana)}
       />
       {!hasInk && (
