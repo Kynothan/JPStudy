@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useI18n } from '../i18n/I18nContext'
 import { GuideGrid } from './ui'
 
 interface Props {
@@ -7,10 +8,9 @@ interface Props {
   showGuide: boolean
 }
 
-const INK = '#ff6b56'
-
 /** Zone de tracé libre : un canvas transparent par-dessus un modèle en filigrane. */
 export function WritingPad({ kana, showGuide }: Props) {
+  const { t } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawingRef = useRef(false)
   const lastRef = useRef<{ x: number; y: number } | null>(null)
@@ -42,8 +42,8 @@ export function WritingPad({ kana, showGuide }: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
-      ctx.strokeStyle = INK
-      ctx.lineWidth = Math.max(9, rect.width * 0.036)
+      ctx.strokeStyle = getComputedStyle(canvas).color
+      ctx.lineWidth = Math.max(9, rect.width * 0.034)
       setHasInk(false)
     }
     resize()
@@ -72,6 +72,8 @@ export function WritingPad({ kana, showGuide }: Props) {
     }
     const ctx = e.currentTarget.getContext('2d')
     if (!ctx) return
+    // la couleur du trait suit le thème courant (classe text-shu sur le canvas)
+    ctx.strokeStyle = getComputedStyle(e.currentTarget).color
     const p = getPos(e)
     drawingRef.current = true
     lastRef.current = p
@@ -109,15 +111,16 @@ export function WritingPad({ kana, showGuide }: Props) {
   }
 
   return (
-    <div className="relative aspect-square w-full touch-none overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-ink-900 to-ink-950 select-none">
+    <div className="relative aspect-square w-full touch-none overflow-hidden rounded-[3px] border border-line-strong bg-paper select-none">
+      <div className="pointer-events-none absolute inset-1.5 rounded-[2px] border border-line" aria-hidden="true" />
       <GuideGrid />
       {showGuide && (
         <svg
           viewBox="0 0 100 100"
-          className="pointer-events-none absolute inset-0 h-full w-full font-jp text-white/[0.11]"
+          className="pointer-events-none absolute inset-0 h-full w-full font-serif text-ink/[0.09]"
           aria-hidden="true"
         >
-          <text x="50" y="51" textAnchor="middle" dominantBaseline="central" fontSize="74" fill="currentColor">
+          <text x="50" y="51" textAnchor="middle" dominantBaseline="central" fontSize="72" fill="currentColor">
             {kana}
           </text>
         </svg>
@@ -128,12 +131,12 @@ export function WritingPad({ kana, showGuide }: Props) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
-        aria-label={`Zone de tracé pour le kana ${kana}`}
+        className="absolute inset-0 h-full w-full cursor-crosshair touch-none text-shu"
+        aria-label={t.writingPage.padAria(kana)}
       />
       {!hasInk && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[11px] font-medium text-sumi-600">
-          Tracez le kana ici à la souris ou au doigt
+        <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[11px] text-faint">
+          {t.writingPage.padHint}
         </p>
       )}
     </div>

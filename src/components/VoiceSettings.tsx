@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react'
-import {
-  MAX_RATE,
-  MIN_RATE,
-  setRate,
-  setVoiceURI,
-  speak,
-  useAudioState,
-} from '../lib/audio'
+import { MAX_RATE, MIN_RATE, setRate, setVoiceURI, speak, useAudioState } from '../lib/audio'
+import { useI18n } from '../i18n/I18nContext'
 import { SpeakerIcon, XIcon } from './Icons'
 import { cx } from './ui'
 
@@ -15,6 +9,7 @@ const TEST_KANA = ['あ', 'い', 'う', 'え', 'お']
 /** Bouton + panneau de réglages de la voix japonaise (voix et vitesse). */
 export function VoiceSettings() {
   const audio = useAudioState()
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -36,57 +31,55 @@ export function VoiceSettings() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="Réglages de la voix"
-        title={current ? `Voix : ${current.name}` : 'Réglages de la voix'}
+        aria-label={t.voice.buttonAria}
+        title={current ? t.voice.buttonTitle(current.name) : t.voice.buttonAria}
         className={cx(
-          'grid h-9 w-9 cursor-pointer place-items-center rounded-full border transition-all duration-150 sm:h-10 sm:w-10',
+          'grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] border transition-colors duration-150',
           open
-            ? 'border-shu-500/50 bg-shu-500/15 text-shu-300'
-            : 'border-white/10 bg-white/[0.03] text-sumi-300 hover:border-shu-400/40 hover:bg-white/[0.06] hover:text-white',
+            ? 'border-ink bg-ink text-paper'
+            : 'border-line text-muted hover:border-ink hover:text-ink',
         )}
       >
-        <SpeakerIcon className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
+        <SpeakerIcon className="h-[15px] w-[15px]" />
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
           <div
-            className="animate-pop-in absolute top-full right-0 z-50 mt-2.5 w-[19.5rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-ink-850 p-4 shadow-2xl shadow-black/70"
+            className="animate-pop-in absolute top-full right-0 z-50 mt-2 w-[19.5rem] max-w-[calc(100vw-2rem)] rounded-[4px] border border-line-strong bg-surface p-4 shadow-[var(--shadow)]"
             role="dialog"
-            aria-label="Réglages de la voix"
+            aria-label={t.voice.panelAria}
           >
-            <div className="mb-3.5 flex items-center justify-between">
+            <div className="mb-3.5 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold text-white">Voix japonaise</h2>
-                <p className="text-[11px] text-sumi-500">Voix et vitesse d'écoute</p>
+                <h2 className="font-serif text-base leading-tight font-semibold text-ink">{t.voice.title}</h2>
+                <p className="mt-0.5 text-[11px] text-faint">{t.voice.subtitle}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="grid h-7 w-7 cursor-pointer place-items-center rounded-full text-sumi-400 transition-colors hover:bg-white/[0.07] hover:text-white"
-                aria-label="Fermer"
+                className="grid h-7 w-7 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                aria-label={t.common.close}
               >
-                <XIcon className="h-4 w-4" />
+                <XIcon className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {!audio.supported ? (
-              <p className="text-xs leading-relaxed text-sumi-400">
-                La synthèse vocale n'est pas disponible dans ce navigateur.
-              </p>
+              <p className="text-xs leading-relaxed text-muted">{t.voice.unsupported}</p>
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="voice-select" className="field-label">
-                    Voix
+                  <label htmlFor="voice-select" className="field-label mb-1.5 block">
+                    {t.voice.voiceLabel}
                   </label>
                   {audio.voices.length > 0 ? (
                     <select
                       id="voice-select"
                       value={current?.voiceURI ?? ''}
                       onChange={(e) => setVoiceURI(e.target.value)}
-                      className="w-full cursor-pointer rounded-lg border border-white/10 bg-ink-900 px-3 py-2 text-sm text-white outline-none focus:border-shu-400/60"
+                      className="w-full cursor-pointer rounded-[3px] border border-line bg-paper px-2.5 py-2 text-sm text-ink outline-none focus:border-ink"
                     >
                       {audio.voices.map((v) => (
                         <option key={v.voiceURI} value={v.voiceURI}>
@@ -95,24 +88,22 @@ export function VoiceSettings() {
                       ))}
                     </select>
                   ) : (
-                    <p className="rounded-lg border border-gold-500/25 bg-gold-500/10 px-3 py-2 text-[11px] leading-relaxed text-gold-300">
-                      Aucune voix japonaise détectée sur cet appareil.
+                    <p className="border border-gold/40 bg-gold/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-gold">
+                      {t.voice.noJaVoice}
                     </p>
                   )}
                   {audio.voices.length > 1 && (
-                    <p className="mt-1.5 text-[11px] text-sumi-500">
-                      Choisissez celle qui vous paraît la plus naturelle.
-                    </p>
+                    <p className="mt-1.5 text-[11px] text-faint">{t.voice.chooseBest}</p>
                   )}
                 </div>
 
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="voice-rate" className="field-label mb-0">
-                      Vitesse
+                    <label htmlFor="voice-rate" className="field-label">
+                      {t.voice.speedLabel}
                     </label>
-                    <span className="text-xs font-semibold text-sumi-200 tabular-nums">
-                      ×{audio.rate.toFixed(2).replace('.', ',')}
+                    <span className="text-xs font-semibold text-ink tabular-nums">
+                      {t.voice.speedValue(audio.rate)}
                     </span>
                   </div>
                   <input
@@ -123,49 +114,45 @@ export function VoiceSettings() {
                     step={0.05}
                     value={audio.rate}
                     onChange={(e) => setRate(Number(e.target.value))}
-                    className="w-full cursor-pointer accent-shu-500"
-                    aria-valuetext={`Vitesse ${audio.rate.toFixed(2)}`}
+                    className="w-full cursor-pointer accent-shu"
                   />
-                  <div className="mt-1 flex justify-between text-[10px] text-sumi-500">
-                    <span>Plus lent</span>
-                    <span>Plus rapide</span>
+                  <div className="mt-1 flex justify-between text-[10px] text-faint">
+                    <span>{t.voice.slower}</span>
+                    <span>{t.voice.faster}</span>
                   </div>
                 </div>
 
                 <div>
-                  <p className="field-label">Tester</p>
+                  <p className="field-label mb-1.5">{t.voice.test}</p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {TEST_KANA.map((k) => (
                       <button
                         key={k}
                         type="button"
                         onClick={() => speak(k)}
-                        className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg border border-white/10 bg-ink-800 font-jp text-lg text-white transition-all duration-150 hover:border-shu-400/50 hover:bg-ink-700 active:scale-95"
-                        aria-label={`Écouter ${k}`}
+                        aria-label={t.voice.testAria(k)}
+                        className="grid h-9 w-9 cursor-pointer place-items-center rounded-[3px] border border-line bg-paper font-jp text-lg leading-none text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
                       >
                         {k}
                       </button>
                     ))}
                     <button
                       type="button"
-                      onClick={() => speak('こんにちは')}
+                      onClick={() => speak(t.voice.testWord)}
                       className="btn btn-outline btn-sm h-9 font-jp"
                     >
-                      こんにちは
+                      {t.voice.testWord}
                     </button>
                   </div>
                 </div>
 
                 {audio.voices.length > 0 && !hasNaturalVoice ? (
-                  <p className="rounded-xl border border-gold-500/25 bg-gold-500/10 px-3 py-2 text-[11px] leading-relaxed text-gold-300">
-                    Les voix disponibles sur cet appareil sont des voix système anciennes, souvent robotiques. Pour
-                    une voix bien plus naturelle : ouvrez le site dans Microsoft Edge (voix neuronale « Nanami ») ou
-                    ajoutez une voix japonaise dans Paramètres → Heure et langue → Langue et région.
+                  <p className="border border-gold/40 bg-gold/[0.08] px-2.5 py-2 text-[11px] leading-relaxed text-gold">
+                    {t.voice.legacyWarning}
                   </p>
                 ) : (
-                  <p className="rounded-xl bg-white/[0.03] px-3 py-2 text-[11px] leading-relaxed text-sumi-500">
-                    Astuce : la vitesse par défaut est volontairement lente pour bien distinguer chaque son. Sur
-                    Windows, Microsoft Edge propose la voix neuronale « Nanami », particulièrement naturelle.
+                  <p className="border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
+                    {t.voice.naturalHint}
                   </p>
                 )}
               </div>

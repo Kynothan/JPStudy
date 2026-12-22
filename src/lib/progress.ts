@@ -72,13 +72,6 @@ export function applyAnswer(stats: StatsMap, key: string, correct: boolean): Sta
 /** 0 = à découvrir, 1 = en cours, 2 = en bonne voie, 3 = maîtrisé */
 export type Mastery = 0 | 1 | 2 | 3
 
-export const MASTERY_LABELS: Record<Mastery, string> = {
-  0: 'À découvrir',
-  1: 'En cours',
-  2: 'En bonne voie',
-  3: 'Maîtrisé',
-}
-
 export function masteryOf(stat: KanaStat | undefined): Mastery {
   if (!stat || stat.seen === 0) return 0
   const acc = stat.correct / stat.seen

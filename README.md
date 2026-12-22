@@ -7,6 +7,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 
 ## Fonctionnalités
 
+- **Bilingue français / anglais et thèmes clair / sombre / système** — interface traduite (langue du navigateur détectée au premier lancement, choix mémorisé), thème « papier washi » clair, thème « encre sumi » sombre ou thème du système (suit `prefers-color-scheme` en direct). Préférences enregistrées dans le `localStorage`.
 - **Tableaux gojūon interactifs** — hiragana et katakana, organisés par séries (voyelles, K, S, T, N, H, M, Y, R, W, ん). Clic sur un kana → fiche détaillée.
 - **Audio** — prononciation de chaque kana et de chaque série via la synthèse vocale `ja-JP` du navigateur (aucun fichier audio à héberger). La voix la plus naturelle est choisie automatiquement (voix neuronales « Natural/Neural » en priorité, puis Google, avant les voix système), avec un **sélecteur de voix et un réglage de vitesse** (0,4× à 1,1×, vitesse par défaut 0,75× pour un kana et 0,79× pour une série) accessibles par l'icône haut-parleur de l'en-tête.
 - **Ordre des traits animé** — tracés SVG issus de [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0), avec lecture automatique, trait par trait.
@@ -18,8 +19,13 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 
 - [React 19](https://react.dev) + [TypeScript](https://www.typescriptlang.org)
 - [Vite 8](https://vite.dev)
-- [Tailwind CSS 4](https://tailwindcss.com)
+- [Tailwind CSS 4](https://tailwindcss.com) — jetons de thème sémantiques (`--paper`, `--ink`, `--shu`, `--ai`…) déclarés par thème puis exposés via `@theme inline`
+- i18n et thème maison, sans dépendance : contextes React (`src/i18n`, `src/theme`), dictionnaires typés FR/EN, persistance `localStorage`
 - `react-router` non utilisé : la navigation repose sur le hash (`#/kana`, `#/ecriture`, `#/quiz`, `#/progression`), ce qui évite toute configuration de routage côté GitHub Pages.
+
+## Direction artistique
+
+Interface de type « carnet d'étude japonais » : fond papier à grain discret, encre chaude, typographie **Shippori Mincho** pour les titres et les grands kana, **IBM Plex Sans** pour le texte, **Zen Kaku Gothic New** pour les kana des tableaux. Accents vermillon (朱, hiragana) et indigo (藍, katakana) ; grilles à filets fins façon table d'imprimerie ; coins peu arrondis, pas de dégradés ni de cartes en verre.
 
 ## Développement
 
@@ -50,6 +56,11 @@ Si le dépôt est renommé, adapter `base` dans `vite.config.ts`.
 src/
   App.tsx                 # coquille + navigation par hash + état de la progression
   routes.ts               # définition des onglets
+  i18n/
+    messages.ts           # dictionnaires FR et EN typés (type Messages)
+    I18nContext.tsx       # provider + hook useI18n, <html lang>, title/meta
+  theme/
+    ThemeContext.tsx      # clair / sombre / système, data-theme, écoute prefers-color-scheme
   data/
     kana.ts               # les 92 kana (hiragana + katakana), séries, rōmaji alternatifs
     strokes.json          # tracés d'ordre des traits (KanjiVG)
@@ -59,7 +70,7 @@ src/
     progress.ts           # statistiques par kana (localStorage)
     quiz.ts               # génération des questions et des distracteurs
   components/
-    Header.tsx, Footer.tsx
+    Header.tsx, Footer.tsx, VoiceSettings.tsx
     StrokePlayer.tsx      # animation de l'ordre des traits
     WritingPad.tsx        # canvas de tracé libre
     KanaDetail.tsx        # fiche kana (audio, tracé, entraînement)
@@ -74,4 +85,4 @@ src/
 ## Crédits
 
 - Tracés d'ordre des traits : [KanjiVG](https://kanjivg.tagaini.net) — © Ulrich Apel, licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-- Polices : [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP) et [Outfit](https://fonts.google.com/specimen/Outfit) (Google Fonts).
+- Polices : [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho), [IBM Plex Sans](https://fonts.google.com/specimen/IBM+Plex+Sans) et [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New) (Google Fonts).

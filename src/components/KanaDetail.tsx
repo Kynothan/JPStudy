@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import type { Kana } from '../data/kana'
-import { rowOf, SCRIPT_META } from '../data/kana'
-import { accuracyOf, MASTERY_LABELS, masteryOf, type KanaStat } from '../lib/progress'
+import { rowOf } from '../data/kana'
+import { accuracyOf, masteryOf, type KanaStat } from '../lib/progress'
 import { speak, useJaVoiceAvailable } from '../lib/audio'
+import { useI18n } from '../i18n/I18nContext'
 import { StrokePlayer } from './StrokePlayer'
 import { cx } from './ui'
 import { PenIcon, SpeakerIcon, XIcon } from './Icons'
@@ -14,15 +15,20 @@ interface Props {
   onPractice: (kana: string) => void
 }
 
+const MASTERY_BADGE: Record<0 | 1 | 2 | 3, string> = {
+  0: 'border-line text-muted',
+  1: 'border-gold/45 bg-gold/[0.08] text-gold',
+  2: 'border-ai/45 bg-ai/[0.08] text-ai',
+  3: 'border-jade/45 bg-jade/[0.08] text-jade',
+}
+
 export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
+  const { t } = useI18n()
   const jaVoice = useJaVoiceAvailable()
   const row = rowOf(kana)
   const accuracy = accuracyOf(stat)
   const mastery = masteryOf(stat)
-  const accentText = kana.script === 'hiragana' ? 'text-shu-400' : 'text-ai-400'
-  const accentRing = kana.script === 'hiragana' ? 'ring-shu-500/30' : 'ring-ai-500/30'
-  const accentGlow =
-    kana.script === 'hiragana' ? 'drop-shadow-[0_12px_48px_rgba(255,90,69,0.3)]' : 'drop-shadow-[0_12px_48px_rgba(107,134,245,0.3)]'
+  const accentText = kana.script === 'hiragana' ? 'text-shu' : 'text-ai'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -39,10 +45,10 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm"
+      className="animate-fade-in fixed inset-0 z-50 overflow-y-auto bg-ink/55"
       role="dialog"
       aria-modal="true"
-      aria-label={`Détails du kana ${kana.kana}`}
+      aria-label={t.detail.dialogAria(kana.kana)}
     >
       <div
         className="flex min-h-full w-full items-end justify-center pt-6 sm:items-center sm:p-6"
@@ -50,95 +56,87 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
           if (e.target === e.currentTarget) onClose()
         }}
       >
-        <div className="animate-pop-in relative w-full max-w-3xl rounded-t-3xl border border-white/10 bg-ink-850 shadow-2xl shadow-black/60 sm:rounded-3xl">
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4 sm:px-6">
-          <div className="flex items-baseline gap-2.5">
-            <span className={cx('font-jp text-xl font-bold', accentText)}>{row.gojuon}</span>
-            <span className="text-xs font-medium tracking-wider text-sumi-500 uppercase">{row.label}</span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-sumi-400 transition-colors hover:bg-white/[0.07] hover:text-white"
-            aria-label="Fermer"
-          >
-            <XIcon />
-          </button>
-        </div>
-
-        <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[1.05fr_1fr]">
-          <div className="flex flex-col items-center justify-center gap-5 rounded-2xl border border-white/[0.05] bg-gradient-to-b from-ink-800 to-ink-900 px-4 py-8">
-            <span
-              className={cx(
-                'font-jp text-[7.5rem] leading-none font-medium text-white select-none sm:text-[9rem]',
-                accentGlow,
-              )}
+        <div className="animate-pop-in relative w-full max-w-3xl rounded-t-[6px] border border-line-strong bg-surface shadow-[var(--shadow)] sm:rounded-[6px]">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+            <div className="flex items-baseline gap-2.5">
+              <span className={cx('font-serif text-lg font-semibold', accentText)}>{row.gojuon}</span>
+              <span className="label text-faint">{t.rows[row.id].label}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+              aria-label={t.common.close}
             >
-              {kana.kana}
-            </span>
-
-            <div className="text-center">
-              <p className="text-2xl font-bold tracking-tight text-white">{kana.romaji}</p>
-              {kana.alts.length > 0 && (
-                <p className="mt-1 text-xs text-sumi-500">Aussi transcrit : {kana.alts.join(', ')}</p>
-              )}
-              <p className="mt-2 text-[11px] font-semibold tracking-[0.16em] text-sumi-500 uppercase">
-                {SCRIPT_META[kana.script].name} {SCRIPT_META[kana.script].jp}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => speak(kana.kana)}
-                className="btn btn-primary"
-                title="Écouter le kana"
-              >
-                <SpeakerIcon className="h-4.5 w-4.5" />
-                Écouter
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onPractice(kana.kana)
-                  onClose()
-                }}
-                className="btn btn-outline"
-              >
-                <PenIcon className="h-4.5 w-4.5" />
-                S'entraîner à écrire
-              </button>
-            </div>
-
-            {!jaVoice && (
-              <p className="max-w-xs rounded-xl border border-gold-500/25 bg-gold-500/10 px-3 py-2 text-center text-[11px] leading-relaxed text-gold-300">
-                Aucune voix japonaise détectée sur cet appareil : l'audio peut être muet. Vous pouvez en installer
-                une dans les paramètres linguistiques du système.
-              </p>
-            )}
-
-            <div className="flex items-center gap-3 text-xs text-sumi-500">
-              <span
-                className={cx(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ring-1',
-                  mastery === 3
-                    ? 'border-jade-400/30 bg-jade-500/10 text-jade-300 ring-jade-400/20'
-                    : 'border-white/10 bg-white/[0.03] text-sumi-300',
-                  accentRing,
-                )}
-              >
-                {MASTERY_LABELS[mastery]}
-              </span>
-              <span>
-                {(stat?.seen ?? 0) === 0
-                  ? 'Pas encore révisé'
-                  : `${stat?.seen} réponse${(stat?.seen ?? 0) > 1 ? 's' : ''}${accuracy !== null ? ` · ${accuracy} % de réussite` : ''}`}
-              </span>
-            </div>
+              <XIcon className="h-4 w-4" />
+            </button>
           </div>
 
-          <StrokePlayer kana={kana.kana} autoPlay accent={kana.script === 'hiragana' ? 'shu' : 'ai'} />
-        </div>
+          <div className="grid md:grid-cols-[0.95fr_1.05fr]">
+            {/* Fiche */}
+            <div className="flex flex-col items-center gap-4 border-b border-line px-6 py-8 md:border-r md:border-b-0">
+              <span className="font-serif text-[7.5rem] leading-none font-medium text-ink select-none sm:text-[9rem]">
+                {kana.kana}
+              </span>
+
+              <div className="text-center">
+                <p className="font-serif text-2xl text-ink">{kana.romaji}</p>
+                {kana.alts.length > 0 && (
+                  <p className="mt-1 text-xs text-faint">
+                    {t.detail.alt} : {kana.alts.join(', ')}
+                  </p>
+                )}
+                <p className="label mt-3 text-faint">
+                  {t.scripts[kana.script].name} · {t.scripts[kana.script].jp}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button type="button" onClick={() => speak(kana.kana)} className="btn btn-primary">
+                  <SpeakerIcon className="h-4 w-4" />
+                  {t.common.listen}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onPractice(kana.kana)
+                    onClose()
+                  }}
+                  className="btn btn-outline"
+                >
+                  <PenIcon className="h-4 w-4" />
+                  {t.detail.practice}
+                </button>
+              </div>
+
+              {!jaVoice && (
+                <p className="max-w-xs border border-gold/40 bg-gold/[0.08] px-3 py-2 text-center text-[11px] leading-relaxed text-gold">
+                  {t.detail.noVoiceWarning}
+                </p>
+              )}
+
+              <div className="mt-1 flex flex-col items-center gap-1.5 text-xs text-muted">
+                <span
+                  className={cx(
+                    'inline-flex items-center rounded-[3px] border px-2 py-0.5 text-[11px] font-medium',
+                    MASTERY_BADGE[mastery],
+                  )}
+                >
+                  {t.mastery[mastery]}
+                </span>
+                <span>
+                  {!stat || stat.seen === 0
+                    ? t.detail.notReviewed
+                    : t.detail.stats(stat.seen, accuracy ?? 0)}
+                </span>
+              </div>
+            </div>
+
+            {/* Ordre des traits */}
+            <div className="p-5 sm:p-6">
+              <StrokePlayer kana={kana.kana} autoPlay accent={kana.script === 'hiragana' ? 'shu' : 'ai'} />
+            </div>
+          </div>
         </div>
       </div>
     </div>

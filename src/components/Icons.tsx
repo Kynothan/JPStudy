@@ -11,7 +11,7 @@ function StrokeIcon({ className, children }: IconProps & { children: ReactNode }
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={cx('h-5 w-5 shrink-0', className)}
@@ -43,8 +43,8 @@ export function PlayIcon({ className }: IconProps) {
 export function PauseIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={cx('h-5 w-5 shrink-0', className)} aria-hidden="true">
-      <rect x="6" y="4.5" width="4.2" height="15" rx="1.2" />
-      <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" />
+      <rect x="6" y="4.5" width="4.2" height="15" rx="0.8" />
+      <rect x="13.8" y="4.5" width="4.2" height="15" rx="0.8" />
     </svg>
   )
 }
@@ -83,6 +83,24 @@ export function ChevronRightIcon({ className }: IconProps) {
   )
 }
 
+export function ArrowDownIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M12 4.5v15" />
+      <path d="m6 13.5 6 6 6-6" />
+    </StrokeIcon>
+  )
+}
+
+export function ArrowRightIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M4.5 12h15" />
+      <path d="m13.5 6 6 6-6 6" />
+    </StrokeIcon>
+  )
+}
+
 export function CheckIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
@@ -99,29 +117,37 @@ export function XIcon({ className }: IconProps) {
   )
 }
 
-export function ArrowRightIcon({ className }: IconProps) {
-  return (
-    <StrokeIcon className={className}>
-      <path d="M4.5 12h15" />
-      <path d="m13.5 6 6 6-6 6" />
-    </StrokeIcon>
-  )
-}
-
-export function SparkIcon({ className }: IconProps) {
-  return (
-    <StrokeIcon className={className}>
-      <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 11l5.6-2L12 3.5Z" />
-      <path d="M19 3v3M17.5 4.5h3" />
-    </StrokeIcon>
-  )
-}
-
 export function KeyboardIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
-      <rect x="3" y="6" width="18" height="12" rx="2.5" />
+      <rect x="3" y="6" width="18" height="12" rx="1.5" />
       <path d="M7 10h.01M10.5 10h.01M14 10h.01M17.5 10h.01M7.5 14h9" />
+    </StrokeIcon>
+  )
+}
+
+export function SunIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />
+    </StrokeIcon>
+  )
+}
+
+export function MoonIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" />
+    </StrokeIcon>
+  )
+}
+
+export function SystemIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect x="3" y="4.5" width="18" height="12" rx="1.5" />
+      <path d="M9 20h6M12 16.5V20" />
     </StrokeIcon>
   )
 }

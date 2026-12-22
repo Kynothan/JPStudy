@@ -1,25 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  KANA_ROWS,
-  ROW_IDS,
-  type Kana,
-  type RowId,
-} from '../data/kana'
+import { KANA_ROWS, ROW_IDS, SCRIPT_KANA, type Kana, type RowId } from '../data/kana'
 import {
   buildQuestions,
   getPool,
-  modeInfo,
-  QUIZ_MODES,
+  QUIZ_MODE_SETTINGS,
   type Question,
   type QuizConfig,
-  type QuizModeSetting,
   type QuizScriptSetting,
 } from '../lib/quiz'
 import { speak, stopSpeaking, useJaVoiceAvailable } from '../lib/audio'
+import { useI18n } from '../i18n/I18nContext'
 import { cx } from '../components/ui'
 import {
   ArrowRightIcon,
   CheckIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
   KeyboardIcon,
   SpeakerIcon,
@@ -52,20 +47,20 @@ const DEFAULT_CONFIG: QuizConfig = {
   count: 10,
 }
 
-const SCRIPT_CHOICES: { id: QuizScriptSetting; label: string; kana: string }[] = [
-  { id: 'hiragana', label: 'Hiragana', kana: 'あ' },
-  { id: 'katakana', label: 'Katakana', kana: 'ア' },
-  { id: 'both', label: 'Les deux', kana: 'あア' },
-]
-
+const SCRIPT_CHOICES: QuizScriptSetting[] = ['hiragana', 'katakana', 'both']
 const COUNT_CHOICES = [10, 20, 30]
 
-const MODE_CHOICES: { id: QuizModeSetting; label: string; hint: string }[] = [
-  { id: 'mix', label: 'Mix', hint: 'Les trois modes en alternance' },
-  ...QUIZ_MODES.map((m) => ({ id: m.id as QuizModeSetting, label: m.label, hint: m.hint })),
-]
+function SectionHead({ index, title }: { index: string; title: string }) {
+  return (
+    <div className="flex items-baseline gap-3">
+      <span className="font-serif text-sm text-shu">{index}</span>
+      <h2 className="label text-ink">{title}</h2>
+    </div>
+  )
+}
 
 export function QuizPage({ onStats }: Props) {
+  const { t } = useI18n()
   const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG)
   const [stage, setStage] = useState<Stage>('config')
   const [session, setSession] = useState<Session | null>(null)
@@ -97,8 +92,8 @@ export function QuizPage({ onStats }: Props) {
   useEffect(() => {
     if (stage !== 'playing' || !question) return
     if (question.mode === 'listen-to-kana') {
-      const t = window.setTimeout(() => speak(question.target.kana), 300)
-      return () => window.clearTimeout(t)
+      const timer = window.setTimeout(() => speak(question.target.kana), 300)
+      return () => window.clearTimeout(timer)
     }
   }, [stage, question])
 
@@ -113,7 +108,7 @@ export function QuizPage({ onStats }: Props) {
     setSelected(null)
     setAnswers([])
     setStage('playing')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo(0, 0)
   }
 
   const advance = () => {
@@ -184,53 +179,53 @@ export function QuizPage({ onStats }: Props) {
     const listenPossible = config.mode === 'mix' || config.mode === 'listen-to-kana'
 
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-        <header className="mb-7">
-          <p className="eyebrow text-shu-400">Entraînement · 練習</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Testez vos kana</h1>
-          <p className="mt-2 max-w-2xl text-sm text-sumi-400">
-            Choisissez les séries et le type de questions. Chaque réponse alimente votre suivi de progression.
-          </p>
+      <div className="mx-auto w-full max-w-2xl px-5 py-9 sm:px-8 sm:py-12">
+        <header className="mb-9">
+          <p className="label text-shu">{t.quiz.eyebrow}</p>
+          <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold text-ink sm:text-[2.4rem]">
+            {t.quiz.title}
+          </h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">{t.quiz.intro}</p>
         </header>
 
-        <div className="space-y-4">
-          <section className="card p-5 sm:p-6">
-            <span className="field-label">1 · Écriture</span>
-            <div className="grid grid-cols-3 gap-2">
-              {SCRIPT_CHOICES.map((c) => {
-                const active = config.script === c.id
+        <div className="space-y-8">
+          <section className="border-t border-line pt-6">
+            <SectionHead index="01" title={t.quiz.sectionScript} />
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {SCRIPT_CHOICES.map((id) => {
+                const active = config.script === id
+                const glyph = id === 'both' ? 'あア' : SCRIPT_KANA[id]
                 return (
                   <button
-                    key={c.id}
+                    key={id}
                     type="button"
-                    onClick={() => setConfig((prev) => ({ ...prev, script: c.id }))}
+                    onClick={() => setConfig((prev) => ({ ...prev, script: id }))}
                     aria-pressed={active}
-                    className={cx(
-                      'cursor-pointer rounded-xl border px-2 py-3.5 text-center transition-all duration-150',
-                      active
-                        ? 'border-shu-500/50 bg-shu-500/10'
-                        : 'border-white/[0.08] bg-ink-800/60 hover:border-white/20 hover:bg-ink-800',
-                    )}
+                    className={cx('choice relative px-2 py-3.5 text-center', active && 'choice-active')}
                   >
+                    {active && <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-shu" />}
                     <span
                       className={cx(
-                        'block font-jp leading-none font-medium',
-                        c.kana.length > 1 ? 'text-2xl' : 'text-3xl',
-                        active ? 'text-shu-300' : 'text-sumi-300',
+                        'block font-serif leading-none',
+                        id === 'both' ? 'text-2xl' : 'text-3xl',
+                        !active && id === 'hiragana' && 'text-shu',
+                        !active && id === 'katakana' && 'text-ai',
                       )}
                     >
-                      {c.kana}
+                      {glyph}
                     </span>
-                    <span className="mt-2.5 block text-xs font-semibold text-white">{c.label}</span>
+                    <span className="mt-2.5 block text-xs font-medium text-ink-soft">
+                      {t.quiz.scriptChoices[id]}
+                    </span>
                   </button>
                 )
               })}
             </div>
           </section>
 
-          <section className="card p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="field-label mb-0">2 · Séries à réviser</span>
+          <section className="border-t border-line pt-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <SectionHead index="02" title={t.quiz.sectionRows} />
               <button
                 type="button"
                 onClick={() =>
@@ -239,12 +234,12 @@ export function QuizPage({ onStats }: Props) {
                     rows: prev.rows.length === ROW_IDS.length ? [] : [...ROW_IDS],
                   }))
                 }
-                className="cursor-pointer text-xs font-medium text-shu-400 transition-colors hover:text-shu-300"
+                className="cursor-pointer text-xs font-medium text-shu underline decoration-shu/40 underline-offset-4 transition-colors hover:decoration-shu"
               >
-                {allRowsSelected ? 'Tout désélectionner' : 'Tout sélectionner'}
+                {allRowsSelected ? t.quiz.selectNone : t.quiz.selectAll}
               </button>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {KANA_ROWS.hiragana.map((row) => {
                 const active = config.rows.includes(row.id)
                 return (
@@ -261,15 +256,15 @@ export function QuizPage({ onStats }: Props) {
                     }
                     aria-pressed={active}
                     className={cx(
-                      'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-150',
+                      'inline-flex cursor-pointer items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 text-xs transition-colors',
                       active
-                        ? 'border-shu-500/50 bg-shu-500/15 text-white'
-                        : 'border-white/10 bg-ink-800/60 text-sumi-400 hover:border-white/25 hover:text-sumi-200',
+                        ? 'border-ink bg-ink text-paper'
+                        : 'border-line text-muted hover:border-line-strong hover:text-ink',
                     )}
                   >
-                    {row.short}
-                    {row.short !== row.gojuon && (
-                      <span className={cx('font-jp', active ? 'text-shu-300' : 'text-sumi-500')}>{row.gojuon}</span>
+                    {t.rows[row.id].short}
+                    {t.rows[row.id].short !== row.gojuon && (
+                      <span className={cx('font-jp', active ? 'text-paper/70' : 'text-faint')}>{row.gojuon}</span>
                     )}
                   </button>
                 )
@@ -277,74 +272,65 @@ export function QuizPage({ onStats }: Props) {
             </div>
           </section>
 
-          <section className="card p-5 sm:p-6">
-            <span className="field-label">3 · Type de questions</span>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {MODE_CHOICES.map((m) => {
-                const active = config.mode === m.id
+          <section className="border-t border-line pt-6">
+            <SectionHead index="03" title={t.quiz.sectionMode} />
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {QUIZ_MODE_SETTINGS.map((id) => {
+                const active = config.mode === id
                 return (
                   <button
-                    key={m.id}
+                    key={id}
                     type="button"
-                    onClick={() => setConfig((prev) => ({ ...prev, mode: m.id }))}
+                    onClick={() => setConfig((prev) => ({ ...prev, mode: id }))}
                     aria-pressed={active}
-                    className={cx(
-                      'cursor-pointer rounded-xl border px-4 py-3 text-left transition-all duration-150',
-                      active
-                        ? 'border-shu-500/50 bg-shu-500/10'
-                        : 'border-white/[0.08] bg-ink-800/60 hover:border-white/20 hover:bg-ink-800',
-                    )}
+                    className={cx('choice relative px-4 py-3 text-left', active && 'choice-active')}
                   >
-                    <span className="flex items-center justify-between gap-2">
-                      <span className={cx('text-sm font-semibold', active ? 'text-white' : 'text-sumi-200')}>
-                        {m.label}
-                      </span>
-                      {active && <CheckIcon className="h-4 w-4 text-shu-400" />}
+                    {active && <span className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-shu" />}
+                    <span className="block text-sm font-medium text-ink">{t.quiz.modes[id].label}</span>
+                    <span className="mt-1 block text-[11px] leading-snug text-faint">
+                      {t.quiz.modes[id].hint}
                     </span>
-                    <span className="mt-1 block text-[11px] leading-snug text-sumi-500">{m.hint}</span>
                   </button>
                 )
               })}
             </div>
             {listenPossible && !jaVoice && (
-              <p className="mt-3 rounded-xl border border-gold-500/25 bg-gold-500/10 px-3 py-2 text-[11px] leading-relaxed text-gold-300">
-                Aucune voix japonaise détectée sur cet appareil : le mode « Écoute » risque d'être muet. Vous pouvez
-                installer une voix japonaise dans les paramètres linguistiques du système.
+              <p className="mt-3 border border-gold/40 bg-gold/[0.08] px-3 py-2 text-[11px] leading-relaxed text-gold">
+                {t.quiz.noVoiceWarning}
               </p>
             )}
           </section>
 
-          <section className="card p-5 sm:p-6">
-            <span className="field-label">4 · Nombre de questions</span>
-            <div className="flex flex-wrap gap-2">
-              {COUNT_CHOICES.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setConfig((prev) => ({ ...prev, count: n }))}
-                  aria-pressed={config.count === n}
-                  className={cx(
-                    'min-w-[4.5rem] cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all duration-150',
-                    config.count === n
-                      ? 'border-shu-500/50 bg-shu-500/15 text-white'
-                      : 'border-white/[0.08] bg-ink-800/60 text-sumi-400 hover:border-white/20 hover:text-sumi-200',
-                  )}
-                >
-                  {n}
-                </button>
-              ))}
+          <section className="border-t border-line pt-6">
+            <SectionHead index="04" title={t.quiz.sectionCount} />
+            <div className="mt-4 flex flex-wrap gap-2">
+              {COUNT_CHOICES.map((n) => {
+                const active = config.count === n
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setConfig((prev) => ({ ...prev, count: n }))}
+                    aria-pressed={active}
+                    className={cx(
+                      'min-w-[4.5rem] cursor-pointer rounded-[3px] border px-4 py-2.5 text-sm font-medium tabular-nums transition-colors',
+                      active
+                        ? 'border-ink bg-ink text-paper'
+                        : 'border-line text-muted hover:border-line-strong hover:text-ink',
+                    )}
+                  >
+                    {n}
+                  </button>
+                )
+              })}
             </div>
           </section>
 
-          <div className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-white">
-                {pool.length} kana sélectionné{pool.length > 1 ? 's' : ''} · {config.count} questions
-              </p>
-              <p className="mt-0.5 text-xs text-sumi-500">
-                {pool.length === 0
-                  ? 'Sélectionnez au moins une série pour commencer.'
-                  : 'Bon courage ! Chaque réponse est enregistrée localement.'}
+              <p className="text-sm font-medium text-ink">{t.quiz.poolSummary(pool.length, config.count)}</p>
+              <p className="mt-1 text-xs text-faint">
+                {pool.length === 0 ? t.quiz.poolEmptyHint : t.quiz.poolReadyHint}
               </p>
             </div>
             <button
@@ -353,8 +339,8 @@ export function QuizPage({ onStats }: Props) {
               onClick={() => start(config)}
               className="btn btn-primary btn-lg shrink-0"
             >
-              Lancer le quiz
-              <ArrowRightIcon className="h-4.5 w-4.5" />
+              {t.quiz.start}
+              <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -367,53 +353,60 @@ export function QuizPage({ onStats }: Props) {
   if (stage === 'playing' && session && question) {
     const total = session.questions.length
     const correctSoFar = answers.filter((a) => a.correct).length
-    const info = modeInfo(question.mode)
+    const info = t.quiz.modes[question.mode]
     const answered = selected !== null
     const wasCorrect = selected !== null && selected.kana === question.target.kana
 
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-8">
         <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-          <button type="button" onClick={quit} className="btn btn-ghost btn-sm">
-            ← Quitter
+          <button
+            type="button"
+            onClick={quit}
+            className="inline-flex cursor-pointer items-center gap-1 text-muted transition-colors hover:text-ink"
+          >
+            <ChevronLeftIcon className="h-4 w-4" />
+            {t.quiz.quit}
           </button>
-          <span className="text-sumi-400">
-            Question {index + 1} / {total}
-            {session.label && <span className="ml-2 hidden text-shu-300 sm:inline">· {session.label}</span>}
+          <span className="text-muted tabular-nums">
+            {t.quiz.questionOf(index + 1, total)}
+            {session.label && <span className="ml-2 hidden text-shu sm:inline">· {session.label}</span>}
           </span>
-          <span className="font-semibold text-white">Score {correctSoFar}</span>
+          <span className="font-medium text-ink tabular-nums">{t.quiz.score(correctSoFar)}</span>
         </div>
 
-        <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+        <div className="h-[2px] overflow-hidden bg-ink/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-shu-500 to-gold-400 transition-all duration-300"
+            className="h-full bg-shu transition-[width] duration-300"
             style={{ width: `${(index / total) * 100}%` }}
           />
         </div>
 
-        <div className="card p-5 sm:p-8">
+        <div className="mt-6 border border-line bg-surface px-5 py-7 sm:px-8 sm:py-9">
           <div className="text-center">
-            <p className="eyebrow text-shu-400">{info.label}</p>
-            <p className="mt-1.5 text-sm text-sumi-400">{info.prompt}</p>
+            <p className="label text-shu">{info.label}</p>
+            <p className="mt-2 text-sm text-muted">{info.prompt}</p>
 
-            <div className="flex min-h-40 items-center justify-center py-6">
+            <div className="flex min-h-44 items-center justify-center py-6">
               {question.mode === 'kana-to-romaji' && (
-                <span className="font-jp text-[6rem] leading-none font-medium text-white drop-shadow-[0_10px_40px_rgba(255,90,69,0.2)] sm:text-[7.5rem]">
+                <span className="font-serif text-[6.5rem] leading-none font-medium text-ink sm:text-[8rem]">
                   {question.target.kana}
                 </span>
               )}
               {question.mode === 'romaji-to-kana' && (
-                <span className="text-5xl font-bold tracking-tight text-white sm:text-6xl">{question.target.romaji}</span>
+                <span className="font-serif text-5xl leading-none font-medium text-ink sm:text-6xl">
+                  {question.target.romaji}
+                </span>
               )}
               {question.mode === 'listen-to-kana' && (
                 <button
                   type="button"
                   onClick={() => speak(question.target.kana)}
-                  className="grid h-28 w-28 cursor-pointer place-items-center rounded-full bg-shu-500/15 text-shu-400 ring-1 ring-shu-500/40 transition-all duration-150 hover:scale-105 hover:bg-shu-500/25 active:scale-95"
-                  aria-label="Écouter le son"
-                  title="Écouter"
+                  className="grid h-28 w-28 cursor-pointer place-items-center rounded-[4px] border border-line-strong bg-paper text-shu transition-colors duration-150 hover:bg-ink hover:text-paper active:scale-95"
+                  aria-label={t.quiz.listenAria}
+                  title={t.quiz.listenAria}
                 >
-                  <SpeakerIcon className="h-12 w-12" />
+                  <SpeakerIcon className="h-11 w-11" />
                 </button>
               )}
             </div>
@@ -431,23 +424,32 @@ export function QuizPage({ onStats }: Props) {
                   disabled={answered}
                   onClick={() => select(opt)}
                   className={cx(
-                    'relative flex min-h-[4.4rem] items-center justify-center rounded-2xl border px-4 py-3 transition-all duration-150',
+                    'group relative flex min-h-[4.25rem] items-center justify-center rounded-[3px] border px-4 py-3 text-ink transition-colors duration-150',
                     state === 'idle' &&
-                      'cursor-pointer border-white/10 bg-ink-800 hover:-translate-y-0.5 hover:border-shu-500/50 hover:bg-ink-700',
-                    state === 'correct' && 'border-jade-400/70 bg-jade-500/15',
-                    state === 'wrong' && 'border-shu-500/70 bg-shu-500/15',
-                    state === 'dim' && 'border-white/5 bg-ink-800/40 opacity-40',
+                      'cursor-pointer border-line bg-paper hover:border-ink hover:bg-ink hover:text-paper',
+                    state === 'correct' && 'border-jade bg-jade/[0.08]',
+                    state === 'wrong' && 'border-shu bg-shu/[0.08]',
+                    state === 'dim' && 'border-line opacity-40',
                     answered && 'cursor-default',
                   )}
                 >
-                  <span className="absolute top-2 left-2.5 text-[10px] font-semibold text-sumi-500">{i + 1}</span>
+                  <span
+                    className={cx(
+                      'absolute top-2 left-2.5 text-[10px] font-medium',
+                      state === 'idle' ? 'text-faint group-hover:text-paper/60' : 'text-faint',
+                    )}
+                  >
+                    {i + 1}
+                  </span>
                   {question.mode === 'kana-to-romaji' ? (
-                    <span className="text-xl font-bold text-white sm:text-2xl">{opt.romaji}</span>
+                    <span className="text-xl font-medium sm:text-2xl">{opt.romaji}</span>
                   ) : (
-                    <span className="font-jp text-4xl leading-none font-medium text-white">{opt.kana}</span>
+                    <span className="font-jp text-4xl leading-none">{opt.kana}</span>
                   )}
-                  {state === 'correct' && <CheckIcon className="absolute top-2.5 right-2.5 h-4 w-4 text-jade-400" />}
-                  {state === 'wrong' && <XIcon className="absolute top-2.5 right-2.5 h-4 w-4 text-shu-400" />}
+                  {state === 'correct' && (
+                    <CheckIcon className="absolute top-2.5 right-2.5 h-4 w-4 text-jade" />
+                  )}
+                  {state === 'wrong' && <XIcon className="absolute top-2.5 right-2.5 h-4 w-4 text-shu" />}
                 </button>
               )
             })}
@@ -456,47 +458,54 @@ export function QuizPage({ onStats }: Props) {
           {answered && (
             <div
               className={cx(
-                'animate-fade-in mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3',
-                wasCorrect ? 'bg-jade-500/10' : 'bg-shu-500/10',
+                'animate-fade-in mt-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3',
+                wasCorrect ? 'bg-jade/[0.09]' : 'bg-shu/[0.08]',
               )}
             >
-              <div className={cx('flex items-center gap-2 text-sm font-medium', wasCorrect ? 'text-jade-300' : 'text-shu-300')}>
-                {wasCorrect ? <CheckIcon className="h-5 w-5 shrink-0" /> : <XIcon className="h-5 w-5 shrink-0" />}
+              <div className="flex items-center gap-2 text-sm font-medium text-ink-soft">
                 {wasCorrect ? (
-                  <span>Bonne réponse !</span>
+                  <>
+                    <CheckIcon className="h-4 w-4 text-jade" />
+                    <span>{t.quiz.goodAnswer}</span>
+                  </>
                 ) : (
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    La bonne réponse était
-                    {question.mode === 'kana-to-romaji' ? (
-                      <strong className="font-bold text-white">{question.target.romaji}</strong>
-                    ) : (
-                      <>
-                        <strong className="font-jp text-base font-bold text-white">{question.target.kana}</strong>
-                        <span className="text-white/70">({question.target.romaji})</span>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => speak(question.target.kana)}
-                      className="grid h-7 w-7 cursor-pointer place-items-center rounded-full transition-colors hover:bg-white/10"
-                      aria-label="Écouter la bonne réponse"
-                    >
-                      <SpeakerIcon className="h-4 w-4" />
-                    </button>
-                  </span>
+                  <>
+                    <XIcon className="h-4 w-4 text-shu" />
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      {t.quiz.correctWas}
+                      {question.mode === 'kana-to-romaji' ? (
+                        <strong className="font-semibold text-ink">{question.target.romaji}</strong>
+                      ) : (
+                        <>
+                          <strong className="font-jp text-base font-semibold text-ink">
+                            {question.target.kana}
+                          </strong>
+                          <span className="text-faint">({question.target.romaji})</span>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => speak(question.target.kana)}
+                        className="grid h-7 w-7 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                        aria-label={t.quiz.listenAnswerAria}
+                      >
+                        <SpeakerIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  </>
                 )}
               </div>
-              <button type="button" onClick={next} className="btn btn-ghost btn-sm text-white">
-                Suivant
-                <ChevronRightIcon className="h-4 w-4" />
+              <button type="button" onClick={next} className="btn btn-outline btn-sm">
+                {t.common.next}
+                <ChevronRightIcon className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
         </div>
 
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-sumi-500">
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-faint">
           <KeyboardIcon className="h-3.5 w-3.5" />
-          Astuce : touches 1–4 pour répondre, Entrée pour continuer.
+          {t.quiz.keyboardHint}
         </p>
       </div>
     )
@@ -521,68 +530,72 @@ export function QuizPage({ onStats }: Props) {
 
     const message =
       pct === 100
-        ? 'Parfait, aucun faux pas ! 完璧'
+        ? t.quiz.done.perfect
         : pct >= 80
-          ? 'Excellent travail !'
+          ? t.quiz.done.great
           : pct >= 60
-            ? 'Bien joué, ça progresse !'
-            : "C'est en pratiquant que ça rentre."
+            ? t.quiz.done.good
+            : t.quiz.done.keepGoing
 
     const reviewCount = Math.min(session.config.count, Math.max(uniqueMistakes.length * 2, 4))
 
     return (
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <div className="card overflow-hidden">
-          <div className="border-b border-white/[0.06] bg-gradient-to-b from-shu-500/10 to-transparent px-6 py-8 text-center">
-            <p className="eyebrow text-shu-400">Session terminée</p>
-            <p className="mt-3 text-6xl font-extrabold tracking-tight text-white">
+      <div className="mx-auto w-full max-w-2xl px-5 py-9 sm:px-8">
+        <div className="border border-line bg-surface">
+          <div className="border-b border-line px-6 py-9 text-center">
+            <p className="label text-shu">{t.quiz.done.sessionDone}</p>
+            <p className="mt-4 font-serif text-[4.25rem] leading-none font-semibold text-ink">
               {pct}
-              <span className="text-2xl text-sumi-400"> %</span>
+              <span className="ml-1 text-2xl font-normal text-faint">%</span>
             </p>
-            <p className="mt-2 text-base font-semibold text-white">{message}</p>
-            <div className="mt-5 flex justify-center gap-3">
-              <div className="rounded-xl border border-white/[0.07] bg-ink-900/60 px-5 py-2.5">
-                <p className="text-lg font-bold text-white">
+            <p className="mt-3 font-serif text-lg text-ink">{message}</p>
+
+            <div className="tile-grid mx-auto mt-7 grid max-w-sm grid-cols-2 text-center">
+              <div className="px-4 py-3">
+                <p className="font-serif text-2xl text-ink tabular-nums">
                   {score}/{total}
                 </p>
-                <p className="text-[10px] font-semibold tracking-wider text-sumi-500 uppercase">Bonnes réponses</p>
+                <p className="label mt-1.5 text-faint">{t.quiz.done.correctAnswers}</p>
               </div>
-              <div className="rounded-xl border border-white/[0.07] bg-ink-900/60 px-5 py-2.5">
-                <p className="text-lg font-bold text-white">{total - score}</p>
-                <p className="text-[10px] font-semibold tracking-wider text-sumi-500 uppercase">Erreurs</p>
+              <div className="px-4 py-3">
+                <p className="font-serif text-2xl text-ink tabular-nums">{total - score}</p>
+                <p className="label mt-1.5 text-faint">{t.quiz.done.mistakes}</p>
               </div>
             </div>
           </div>
 
           <div className="p-5 sm:p-6">
             {mistakes.length === 0 ? (
-              <p className="rounded-xl bg-jade-500/10 px-4 py-3 text-center text-sm text-jade-300">
-                Aucune erreur à revoir. Changez de mode ou augmentez le nombre de questions pour corser le tout !
+              <p className="border border-jade/35 bg-jade/[0.07] px-4 py-3 text-center text-sm text-jade">
+                {t.quiz.done.noMistakes}
               </p>
             ) : (
               <>
-                <h2 className="mb-3 text-sm font-semibold text-white">
-                  À revoir <span className="font-normal text-sumi-500">({uniqueMistakes.length} kana)</span>
+                <h2 className="mb-1 flex items-baseline gap-2 text-sm font-medium text-ink">
+                  {t.quiz.done.toReview}
+                  <span className="text-xs font-normal text-faint">
+                    {t.quiz.done.kanaCount(uniqueMistakes.length)}
+                  </span>
                 </h2>
-                <ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
+                <ul className="max-h-80 divide-y divide-line overflow-y-auto pr-1">
                   {mistakes.map((m, i) => (
-                    <li
-                      key={`${m.question.key}-${i}`}
-                      className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-ink-800/60 px-3 py-2.5"
-                    >
-                      <span className="font-jp text-2xl leading-none text-white">{m.question.target.kana}</span>
+                    <li key={`${m.question.key}-${i}`} className="flex items-center gap-3 py-2.5">
+                      <span className="font-jp text-2xl leading-none text-ink">
+                        {m.question.target.kana}
+                      </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-white">{m.question.target.romaji}</p>
-                        <p className="truncate text-[11px] text-sumi-500">
-                          Vous avez répondu «{' '}
-                          {m.question.mode === 'kana-to-romaji' ? m.chosen.romaji : m.chosen.kana} »
+                        <p className="text-sm font-medium text-ink">{m.question.target.romaji}</p>
+                        <p className="truncate text-[11px] text-faint">
+                          {t.quiz.answeredWrong(
+                            m.question.mode === 'kana-to-romaji' ? m.chosen.romaji : m.chosen.kana,
+                          )}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => speak(m.question.target.kana)}
-                        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-sumi-400 transition-colors hover:bg-white/[0.07] hover:text-white"
-                        aria-label={`Écouter ${m.question.target.kana}`}
+                        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                        aria-label={t.voice.testAria(m.question.target.kana)}
                       >
                         <SpeakerIcon className="h-4 w-4" />
                       </button>
@@ -592,14 +605,14 @@ export function QuizPage({ onStats }: Props) {
               </>
             )}
 
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-6 flex flex-wrap gap-2.5 border-t border-line pt-5">
               {mistakes.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => start(session.config, uniqueMistakes, 'Révision des erreurs')}
+                  onClick={() => start(session.config, uniqueMistakes, t.quiz.reviewSession)}
                   className="btn btn-primary flex-1"
                 >
-                  Réviser mes erreurs ({reviewCount})
+                  {t.quiz.done.reviewMistakes} ({reviewCount})
                 </button>
               )}
               <button
@@ -607,7 +620,7 @@ export function QuizPage({ onStats }: Props) {
                 onClick={() => start(session.config, session.list, session.label)}
                 className="btn btn-outline flex-1"
               >
-                Rejouer
+                {t.quiz.done.replay}
               </button>
               <button
                 type="button"
@@ -618,7 +631,7 @@ export function QuizPage({ onStats }: Props) {
                 }}
                 className="btn btn-ghost flex-1"
               >
-                Nouvelle session
+                {t.quiz.done.newSession}
               </button>
             </div>
           </div>

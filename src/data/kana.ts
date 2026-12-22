@@ -26,12 +26,8 @@ export interface Kana {
 
 export interface KanaRow {
   id: RowId
-  /** Libellé court (ex. « Série K », « Voyelles ») */
-  label: string
   /** Étiquette gojūon (ex. か行) */
   gojuon: string
-  /** Libellé compact pour les filtres (ex. K) */
-  short: string
   /** 5 colonnes (a, i, u, e, o) ; null = case vide */
   cells: (Kana | null)[]
   items: Kana[]
@@ -39,25 +35,23 @@ export interface KanaRow {
 
 interface RowDef {
   id: RowId
-  label: string
-  short: string
   kana: string
   romaji: string[]
   align?: number[]
 }
 
 const ROW_DEFS: RowDef[] = [
-  { id: 'a', label: 'Voyelles', short: 'Voyelles', kana: 'あいうえお', romaji: ['a', 'i', 'u', 'e', 'o'] },
-  { id: 'ka', label: 'Série K', short: 'K', kana: 'かきくけこ', romaji: ['ka', 'ki', 'ku', 'ke', 'ko'] },
-  { id: 'sa', label: 'Série S', short: 'S', kana: 'さしすせそ', romaji: ['sa', 'shi', 'su', 'se', 'so'] },
-  { id: 'ta', label: 'Série T', short: 'T', kana: 'たちつてと', romaji: ['ta', 'chi', 'tsu', 'te', 'to'] },
-  { id: 'na', label: 'Série N', short: 'N', kana: 'なにぬねの', romaji: ['na', 'ni', 'nu', 'ne', 'no'] },
-  { id: 'ha', label: 'Série H', short: 'H', kana: 'はひふへほ', romaji: ['ha', 'hi', 'fu', 'he', 'ho'] },
-  { id: 'ma', label: 'Série M', short: 'M', kana: 'まみむめも', romaji: ['ma', 'mi', 'mu', 'me', 'mo'] },
-  { id: 'ya', label: 'Série Y', short: 'Y', kana: 'やゆよ', romaji: ['ya', 'yu', 'yo'], align: [0, 2, 4] },
-  { id: 'ra', label: 'Série R', short: 'R', kana: 'らりるれろ', romaji: ['ra', 'ri', 'ru', 're', 'ro'] },
-  { id: 'wa', label: 'Série W', short: 'W', kana: 'わを', romaji: ['wa', 'wo'], align: [0, 4] },
-  { id: 'n', label: 'N nasalisé', short: 'ん', kana: 'ん', romaji: ['n'], align: [2] },
+  { id: 'a', kana: 'あいうえお', romaji: ['a', 'i', 'u', 'e', 'o'] },
+  { id: 'ka', kana: 'かきくけこ', romaji: ['ka', 'ki', 'ku', 'ke', 'ko'] },
+  { id: 'sa', kana: 'さしすせそ', romaji: ['sa', 'shi', 'su', 'se', 'so'] },
+  { id: 'ta', kana: 'たちつてと', romaji: ['ta', 'chi', 'tsu', 'te', 'to'] },
+  { id: 'na', kana: 'なにぬねの', romaji: ['na', 'ni', 'nu', 'ne', 'no'] },
+  { id: 'ha', kana: 'はひふへほ', romaji: ['ha', 'hi', 'fu', 'he', 'ho'] },
+  { id: 'ma', kana: 'まみむめも', romaji: ['ma', 'mi', 'mu', 'me', 'mo'] },
+  { id: 'ya', kana: 'やゆよ', romaji: ['ya', 'yu', 'yo'], align: [0, 2, 4] },
+  { id: 'ra', kana: 'らりるれろ', romaji: ['ra', 'ri', 'ru', 're', 'ro'] },
+  { id: 'wa', kana: 'わを', romaji: ['wa', 'wo'], align: [0, 4] },
+  { id: 'n', kana: 'ん', romaji: ['n'], align: [2] },
 ]
 
 const HIRAGANA_TO_KATAKANA_OFFSET = 0x60
@@ -97,7 +91,7 @@ function buildRows(script: KanaScript): KanaRow[] {
       return kana
     })
     const gojuon = chars.length > 1 ? `${chars[0]}行` : chars[0]
-    return { id: def.id, label: def.label, gojuon, short: def.short, cells, items }
+    return { id: def.id, gojuon, cells, items }
   })
 }
 
@@ -125,19 +119,10 @@ export function rowOf(kana: Kana): KanaRow {
   return row
 }
 
-export const SCRIPT_META: Record<KanaScript, { name: string; jp: string; kana: string; tagline: string }> = {
-  hiragana: {
-    name: 'Hiragana',
-    jp: 'ひらがな',
-    kana: 'あ',
-    tagline: "L'écriture cursive, celle des mots japonais",
-  },
-  katakana: {
-    name: 'Katakana',
-    jp: 'カタカナ',
-    kana: 'ア',
-    tagline: "L'écriture anguleuse, celle des emprunts et des onomatopées",
-  },
+/** Glyphe représentatif de chaque écriture */
+export const SCRIPT_KANA: Record<KanaScript, string> = {
+  hiragana: 'あ',
+  katakana: 'ア',
 }
 
 export const SCRIPTS: KanaScript[] = ['hiragana', 'katakana']

@@ -3,12 +3,13 @@ import {
   KANA_BY_CHAR,
   KANA_ROWS,
   SCRIPTS,
-  SCRIPT_META,
+  SCRIPT_KANA,
   rowOf,
   scriptOfChar,
   type KanaScript,
 } from '../data/kana'
 import { speak, useJaVoiceAvailable } from '../lib/audio'
+import { useI18n } from '../i18n/I18nContext'
 import { StrokePlayer } from '../components/StrokePlayer'
 import { WritingPad } from '../components/WritingPad'
 import { cx } from '../components/ui'
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export function WritingPage({ target }: Props) {
+  const { t } = useI18n()
   const initial = target && KANA_BY_CHAR[target] ? target : 'あ'
   const [script, setScript] = useState<KanaScript>(() => scriptOfChar(initial))
   const [selectedChar, setSelectedChar] = useState(initial)
@@ -36,8 +38,11 @@ export function WritingPage({ target }: Props) {
 
   const kana = KANA_BY_CHAR[selectedChar] ?? KANA_BY_CHAR['あ']
   const row = rowOf(kana)
-  const accentText = kana.script === 'hiragana' ? 'text-shu-400' : 'text-ai-400'
-  const accentSelected = kana.script === 'hiragana' ? 'bg-shu-500 text-white shadow-lg shadow-shu-600/30' : 'bg-ai-500 text-white shadow-lg shadow-ai-600/30'
+  const accentText = kana.script === 'hiragana' ? 'text-shu' : 'text-ai'
+  const selectedButton =
+    kana.script === 'hiragana'
+      ? 'bg-shu text-on-shu'
+      : 'bg-ai text-on-shu'
 
   const chooseScript = (s: KanaScript) => {
     setScript(s)
@@ -54,130 +59,143 @@ export function WritingPage({ target }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-7">
-        <p className="eyebrow text-shu-400">Écriture · 書き方</p>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          Apprenez à tracer chaque kana
+    <div className="wrap py-9 sm:py-12">
+      <header className="mb-8 max-w-2xl">
+        <p className="label text-shu">{t.writingPage.eyebrow}</p>
+        <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold text-ink sm:text-[2.4rem]">
+          {t.writingPage.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-sumi-400">
-          Choisissez un kana, observez l'ordre des traits, puis reproduisez-le dans la case. Le modèle en filigrane
-          peut être masqué pour tester votre mémoire.
-        </p>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">{t.writingPage.intro}</p>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid gap-6 lg:grid-cols-12">
         {/* Zone de tracé */}
         <div className="card order-1 p-4 sm:p-5 lg:order-2 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className={cx('font-jp text-4xl leading-none font-medium', accentText)}>{kana.kana}</span>
+            <div className="flex items-center gap-3.5">
+              <span className={cx('font-serif text-[2.6rem] leading-none font-medium', accentText)}>
+                {kana.kana}
+              </span>
               <div>
-                <p className="text-sm font-semibold text-white">{kana.romaji}</p>
-                <p className="text-xs text-sumi-500">
-                  {SCRIPT_META[kana.script].name} · {row.gojuon} · {row.label}
+                <p className="font-serif text-base leading-tight text-ink">{kana.romaji}</p>
+                <p className="mt-1 text-xs text-faint">
+                  {t.writingPage.infoLine(t.scripts[kana.script].name, row.gojuon, t.rows[row.id].label)}
                 </p>
               </div>
             </div>
             <button type="button" onClick={() => speak(kana.kana)} className="btn btn-outline btn-sm">
               <SpeakerIcon className="h-4 w-4" />
-              Écouter
+              {t.common.listen}
             </button>
           </div>
 
           <WritingPad key={`${kana.kana}-${resetKey}`} kana={kana.kana} showGuide={showGuide} />
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-sumi-300 select-none">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-muted select-none hover:text-ink">
               <input
                 type="checkbox"
                 checked={showGuide}
                 onChange={(e) => setShowGuide(e.target.checked)}
-                className="h-4 w-4 accent-shu-500"
+                className="h-4 w-4 accent-shu"
               />
-              Afficher le modèle
+              {t.writingPage.showGuide}
             </label>
             <button type="button" onClick={() => setResetKey((k) => k + 1)} className="btn btn-ghost btn-sm">
-              <ResetIcon className="h-4 w-4" />
-              Effacer le tracé
+              <ResetIcon className="h-3.5 w-3.5" />
+              {t.writingPage.clearPad}
             </button>
           </div>
 
           {!jaVoice && (
-            <p className="mt-3 rounded-xl border border-gold-500/25 bg-gold-500/10 px-3 py-2 text-[11px] leading-relaxed text-gold-300">
-              Aucune voix japonaise détectée sur cet appareil : le bouton « Écouter » peut rester muet.
+            <p className="mt-3 border border-gold/40 bg-gold/[0.08] px-3 py-2 text-[11px] leading-relaxed text-gold">
+              {t.writingPage.noVoiceWarning}
             </p>
           )}
         </div>
 
-        {/* Ordre des traits */}
-        <div className="order-2 flex flex-col gap-5 lg:order-3 lg:col-span-3">
-          <StrokePlayer
-            kana={kana.kana}
-            accent={kana.script === 'hiragana' ? 'shu' : 'ai'}
-            autoPlay
-            className="p-4"
-          />
-          <div className="card p-4 text-xs leading-relaxed text-sumi-400">
-            <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-sumi-500 uppercase">Bon à savoir</p>
-            <ul className="space-y-2">
-              <li>• Un trait se trace toujours de haut en bas et de gauche à droite.</li>
-              <li>• Les courbes se font en un seul geste, sans repasser sur le trait.</li>
-              <li>• Chaque kana correspond à un son (sauf ん / ン, noté « n »).</li>
-            </ul>
+        {/* Ordre des traits + conseils */}
+        <div className="order-2 flex flex-col gap-6 lg:order-3 lg:col-span-3">
+          <div className="card p-4">
+            <StrokePlayer
+              kana={kana.kana}
+              accent={kana.script === 'hiragana' ? 'shu' : 'ai'}
+              autoPlay
+            />
+          </div>
+          <div className="card p-4">
+            <p className="label mb-3 text-faint">{t.writingPage.tipsTitle}</p>
+            <ol className="space-y-2.5 text-[13px] leading-relaxed text-muted">
+              {t.writingPage.tips.map((tip, i) => (
+                <li key={tip} className="flex gap-2.5">
+                  <span className="font-serif text-faint">0{i + 1}</span>
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
         {/* Sélecteur de kana */}
-        <div className="card order-3 p-4 sm:p-5 lg:order-1 lg:col-span-4">
+        <div className="card order-3 self-start p-4 sm:p-5 lg:order-1 lg:col-span-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-white">Choisir un kana</h2>
-            <div className="inline-flex rounded-xl border border-white/10 bg-ink-900 p-1">
-              {SCRIPTS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => chooseScript(s)}
-                  className={cx(
-                    'cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
-                    script === s
-                      ? s === 'hiragana'
-                        ? 'bg-shu-500/20 text-shu-300'
-                        : 'bg-ai-500/20 text-ai-300'
-                      : 'text-sumi-500 hover:text-sumi-300',
-                  )}
-                  aria-pressed={script === s}
-                >
-                  {SCRIPT_META[s].name}
-                </button>
-              ))}
+            <h2 className="font-serif text-base font-semibold text-ink">{t.writingPage.pickerTitle}</h2>
+            <div
+              className="flex items-center rounded-[3px] border border-line"
+              role="tablist"
+              aria-label={t.writingPage.scriptTabsAria}
+            >
+              {SCRIPTS.map((s) => {
+                const active = script === s
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => chooseScript(s)}
+                    className={cx(
+                      'h-7 cursor-pointer px-2 text-[11px] font-semibold transition-colors',
+                      active ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
+                    )}
+                  >
+                    {t.scripts[s].name}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-10 lg:grid-cols-8">
-            {KANA_ROWS[script].flatMap((r) => r.items).map((k) => (
-              <button
-                key={k.id}
-                type="button"
-                onClick={() => chooseKana(k.kana)}
-                className={cx(
-                  'aspect-square cursor-pointer rounded-lg font-jp text-lg leading-none font-medium transition-all duration-150 sm:text-xl',
-                  k.kana === selectedChar
-                    ? accentSelected
-                    : 'bg-ink-800/70 text-sumi-300 hover:-translate-y-0.5 hover:bg-ink-700 hover:text-white',
-                )}
-                aria-label={`${k.kana} (${k.romaji})`}
-                aria-pressed={k.kana === selectedChar}
-                title={`${k.kana} — ${k.romaji}`}
-              >
-                {k.kana}
-              </button>
-            ))}
+          <div className="tile-grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-8">
+            {KANA_ROWS[script].flatMap((r) => r.items).map((k) => {
+              const active = k.kana === selectedChar
+              return (
+                <button
+                  key={k.id}
+                  type="button"
+                  onClick={() => chooseKana(k.kana)}
+                  aria-label={t.writingPage.kanaAria(k.kana, k.romaji)}
+                  aria-pressed={active}
+                  title={`${k.kana} — ${k.romaji}`}
+                  className={cx(
+                    'grid aspect-square cursor-pointer place-items-center font-jp text-lg leading-none transition-colors sm:text-xl',
+                    active
+                      ? selectedButton
+                      : 'text-ink-soft hover:bg-ink hover:text-paper',
+                  )}
+                >
+                  {k.kana}
+                </button>
+              )
+            })}
           </div>
 
-          <p className="mt-3 text-[11px] leading-relaxed text-sumi-500">
-            Astuce : commencez par la série des voyelles (あいうえお), puis ajoutez les séries K, S et T.
-          </p>
+          <p className="mt-3.5 text-[12px] leading-relaxed text-faint">{t.writingPage.pickerTip}</p>
+
+          <div className="mt-4 hidden items-center gap-2 border-t border-line pt-3 text-[11px] text-faint lg:flex">
+            <span className="font-jp text-shu">{SCRIPT_KANA.hiragana}</span>
+            <span>{t.scripts.hiragana.tagline}</span>
+          </div>
         </div>
       </div>
     </div>

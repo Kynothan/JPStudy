@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { KANA_ROWS, SCRIPTS, SCRIPT_META, type Kana, type KanaScript } from '../data/kana'
+import { KANA_ROWS, SCRIPTS, SCRIPT_KANA, type Kana, type KanaScript } from '../data/kana'
 import { masteryOf, type StatsMap } from '../lib/progress'
-import { speakSequence } from '../lib/audio'
+import { speak, speakSequence } from '../lib/audio'
+import { useI18n } from '../i18n/I18nContext'
 import { cx, MasteryDot } from '../components/ui'
 import { KanaDetail } from '../components/KanaDetail'
-import { ArrowRightIcon, KeyboardIcon, PenIcon, SpeakerIcon } from '../components/Icons'
+import { ArrowDownIcon, ArrowRightIcon, SpeakerIcon } from '../components/Icons'
 
 interface Props {
   stats: StatsMap
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function KanaPage({ stats, onPractice, onQuiz }: Props) {
+  const { t } = useI18n()
   const [script, setScript] = useState<KanaScript>('hiragana')
   const [selected, setSelected] = useState<Kana | null>(null)
 
@@ -22,68 +24,122 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
       .filter((k) => (stats[k.id]?.seen ?? 0) > 0).length
 
   const totalKana = KANA_ROWS[script].flatMap((r) => r.items).length
-  const accentText = script === 'hiragana' ? 'text-shu-400' : 'text-ai-400'
-  const accentBorder = script === 'hiragana' ? 'hover:border-shu-500/40' : 'hover:border-ai-500/40'
+  const accentText = script === 'hiragana' ? 'text-shu' : 'text-ai'
+  const hoverText = script === 'hiragana' ? 'group-hover:text-shu' : 'group-hover:text-ai'
+  const vowelsH = KANA_ROWS.hiragana[0].items
+  const vowelsK = KANA_ROWS.katakana[0].items
 
   return (
     <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-32 right-0 h-80 w-80 rounded-full bg-shu-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute top-10 -left-24 h-64 w-64 rounded-full bg-ai-500/10 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-6 sm:pt-14 sm:pb-10">
-          <p className="eyebrow text-shu-400">Hiragana &amp; Katakana · ひらがな・カタカナ</p>
-          <h1 className="mt-3 max-w-2xl text-3xl leading-[1.1] font-extrabold tracking-tight text-white sm:text-5xl">
-            Maîtrisez les kana,{' '}
-            <span className="bg-gradient-to-r from-shu-400 via-gold-400 to-ai-400 bg-clip-text text-transparent">
-              un trait à la fois.
-            </span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-sumi-400 sm:text-base">
-            Les 46 hiragana et les 46 katakana, réunis dans un tableau interactif : cliquez sur un kana pour
-            l'écouter, découvrir l'ordre de ses traits et vous entraîner à l'écrire. Puis vérifiez vos acquis avec
-            des quiz ciblés.
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={onQuiz} className="btn btn-primary btn-lg">
-              Lancer un entraînement
-              <ArrowRightIcon className="h-4.5 w-4.5" />
-            </button>
-            <a href="#tableaux" className="btn btn-outline btn-lg">
-              Explorer les tableaux
-            </a>
+      {/* Masthead */}
+      <section className="border-b border-line">
+        <div className="wrap grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-16">
+          <div>
+            <p className="label flex flex-wrap items-baseline gap-x-2 text-shu">
+              {t.kanaPage.eyebrow}
+              <span className="font-jp text-[11px] font-medium tracking-normal text-faint">
+                {t.kanaPage.eyebrowJp}
+              </span>
+            </p>
+            <h1 className="mt-5 font-serif text-[2.3rem] leading-[1.08] font-semibold tracking-[-0.01em] text-ink sm:text-[3.35rem]">
+              {t.kanaPage.titleLead}
+              <br />
+              <span className="text-shu">{t.kanaPage.titleAccent}</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted">{t.kanaPage.intro}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <button type="button" onClick={onQuiz} className="btn btn-primary">
+                {t.kanaPage.ctaQuiz}
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+              <a
+                href="#tableaux"
+                className="group inline-flex items-center gap-2 text-sm font-medium text-ink underline decoration-line-strong underline-offset-[6px] transition-colors hover:decoration-shu"
+              >
+                {t.kanaPage.ctaTables}
+                <ArrowDownIcon className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+              </a>
+            </div>
+            <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-muted">
+              {[t.kanaPage.factAudio, t.kanaPage.factStrokes, t.kanaPage.factQuiz].map((fact, i) => (
+                <li key={fact} className="flex items-center gap-2">
+                  <span
+                    className={cx('h-1 w-1 rounded-full', i === 0 ? 'bg-shu' : i === 1 ? 'bg-gold' : 'bg-ai')}
+                  />
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <ul className="mt-6 flex flex-wrap gap-2 text-xs font-medium text-sumi-300">
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5">
-              <SpeakerIcon className="h-3.5 w-3.5 text-shu-400" />
-              Audio japonais
-            </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5">
-              <PenIcon className="h-3.5 w-3.5 text-gold-400" />
-              Ordre des traits animé
-            </li>
-            <li className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-3 py-1.5">
-              <KeyboardIcon className="h-3.5 w-3.5 text-ai-400" />
-              Quiz par série
-            </li>
-          </ul>
+          {/* Spécimen : les cinq voyelles */}
+          <div className="card">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+              <span className="label text-faint">{t.kanaPage.specimenLabel}</span>
+              <span className="font-serif text-xs text-faint">あ〜お</span>
+            </div>
+            <div className="px-4 pt-4 pb-4 sm:px-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-serif text-lg text-ink">{t.kanaPage.specimenTitle}</h2>
+                <span className="text-[11px] text-faint">{t.kanaPage.specimenHint}</span>
+              </div>
+              <div className="tile-grid mt-4 grid-cols-5">
+                {vowelsH.map((k, i) => {
+                  const kk = vowelsK[i]
+                  return (
+                    <div key={k.id} className="flex flex-col items-center gap-1.5 px-1 py-4">
+                      <button
+                        type="button"
+                        onClick={() => speak(k.kana)}
+                        aria-label={`${k.kana} — ${k.romaji}`}
+                        className="cursor-pointer font-serif text-[1.9rem] leading-none text-ink transition-colors hover:text-shu sm:text-[2.35rem]"
+                      >
+                        {k.kana}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => speak(kk.kana)}
+                        aria-label={`${kk.kana} — ${kk.romaji}`}
+                        className="cursor-pointer font-jp text-lg leading-none text-muted transition-colors hover:text-ai sm:text-xl"
+                      >
+                        {kk.kana}
+                      </button>
+                      <span className="mt-0.5 text-[10px] tracking-wider text-faint uppercase">{k.romaji}</span>
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="mt-3 flex justify-between text-[11px] text-faint">
+                <span>
+                  <span className="font-serif text-shu">あ</span> {t.scripts.hiragana.name}
+                </span>
+                <span>
+                  <span className="font-jp text-ai">ア</span> {t.scripts.katakana.name}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Tableaux */}
-      <section id="tableaux" className="mx-auto max-w-6xl scroll-mt-20 px-4 sm:px-6">
-        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Tableaux gojūon */}
+      <section id="tableaux" className="wrap scroll-mt-24 py-10 sm:py-14">
+        <div className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">Tableaux gojūon</h2>
-            <p className="mt-1 text-sm text-sumi-400">
-              {totalKana} kana · {learnedByScript(script)} déjà découverts.{' '}
-              <span className="text-sumi-500">Cliquez sur un kana pour l'écouter et le détailler.</span>
+            <h2 className="font-serif text-[1.7rem] leading-tight font-semibold text-ink sm:text-[2rem]">
+              {t.kanaPage.tablesTitle}
+            </h2>
+            <p className="mt-1.5 text-sm text-muted">
+              {t.kanaPage.tablesSummary(totalKana, learnedByScript(script))}{' '}
+              <span className="text-faint">{t.kanaPage.tablesHint}</span>
             </p>
           </div>
 
-          <div className="inline-flex w-fit rounded-2xl border border-white/10 bg-ink-850 p-1.5" role="tablist" aria-label="Choisir l'écriture">
+          <div
+            className="flex w-fit items-stretch rounded-[3px] border border-line"
+            role="tablist"
+            aria-label={t.kanaPage.scriptTabAria}
+          >
             {SCRIPTS.map((s) => {
               const active = script === s
               return (
@@ -94,26 +150,27 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
                   aria-selected={active}
                   onClick={() => setScript(s)}
                   className={cx(
-                    'flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all sm:px-4',
-                    active
-                      ? s === 'hiragana'
-                        ? 'bg-shu-500/15 ring-1 ring-shu-500/40'
-                        : 'bg-ai-500/15 ring-1 ring-ai-500/40'
-                      : 'hover:bg-white/[0.04]',
+                    'flex cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left transition-colors',
+                    active ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
                   )}
                 >
                   <span
                     className={cx(
-                      'font-jp text-2xl leading-none',
-                      active ? (s === 'hiragana' ? 'text-shu-400' : 'text-ai-400') : 'text-sumi-500',
+                      'font-jp text-xl leading-none',
+                      active ? 'text-paper' : s === 'hiragana' ? 'text-shu' : 'text-ai',
                     )}
                   >
-                    {SCRIPT_META[s].kana}
+                    {SCRIPT_KANA[s]}
                   </span>
                   <span>
-                    <span className="block text-sm font-semibold text-white">{SCRIPT_META[s].name}</span>
-                    <span className="block text-[11px] whitespace-nowrap text-sumi-500">
-                      {learnedByScript(s)}/{KANA_ROWS[s].flatMap((r) => r.items).length} vus
+                    <span className="block text-[13px] leading-tight font-semibold">{t.scripts[s].name}</span>
+                    <span
+                      className={cx(
+                        'block text-[10px] leading-tight tabular-nums',
+                        active ? 'text-paper/70' : 'text-faint',
+                      )}
+                    >
+                      {t.kanaPage.seenCount(learnedByScript(s), KANA_ROWS[s].flatMap((r) => r.items).length)}
                     </span>
                   </span>
                 </button>
@@ -122,63 +179,58 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-x-10 md:grid-cols-2">
           {KANA_ROWS[script].map((row) => (
-            <article key={row.id} className="card p-3.5 sm:p-4">
-              <header className="mb-3 flex items-center justify-between gap-2">
+            <article key={row.id} className="border-b border-line py-5">
+              <header className="mb-3 flex items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-2.5">
-                  <h3 className={cx('font-jp text-lg font-bold', accentText)}>{row.gojuon}</h3>
-                  <span className="text-[11px] font-semibold tracking-[0.14em] text-sumi-500 uppercase">
-                    {row.label}
-                  </span>
+                  <h3 className={cx('font-serif text-lg font-semibold', accentText)}>{row.gojuon}</h3>
+                  <span className="label text-faint">{t.rows[row.id].label}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => speakSequence(row.items.map((k) => k.kana))}
-                  className="grid h-8 w-8 cursor-pointer place-items-center rounded-full text-sumi-400 transition-colors hover:bg-white/[0.07] hover:text-white"
-                  aria-label={`Écouter toute la série ${row.label}`}
-                  title={`Écouter la série ${row.label}`}
+                  aria-label={t.kanaPage.rowListenAria(t.rows[row.id].label)}
+                  title={t.kanaPage.rowListenTitle(t.rows[row.id].label)}
+                  className="grid h-7 w-7 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
                 >
-                  <SpeakerIcon className="h-4 w-4" />
+                  <SpeakerIcon className="h-3.5 w-3.5" />
                 </button>
               </header>
 
-              <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                {row.cells.map((k, i) =>
-                  k ? (
+              <div className="tile-grid grid-cols-5">
+                {row.cells.map((k, i) => {
+                  if (!k) return <div key={`empty-${row.id}-${i}`} aria-hidden="true" />
+                  const level = masteryOf(stats[k.id])
+                  return (
                     <button
                       key={k.id}
                       type="button"
                       onClick={() => setSelected(k)}
-                      className={cx(
-                        'group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-white/[0.06] bg-ink-800/80 py-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:bg-ink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shu-400 sm:py-3',
-                        accentBorder,
-                      )}
-                      aria-label={`${k.kana} — ${k.romaji}`}
+                      aria-label={t.kanaPage.kanaAria(k.kana, k.romaji)}
+                      className="group relative flex cursor-pointer flex-col items-center justify-center gap-1.5 py-3.5 transition-colors hover:bg-ink/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shu sm:py-4"
                     >
-                      <MasteryDot level={masteryOf(stats[k.id])} className="absolute top-2 right-2" />
-                      <span className="font-jp text-[1.65rem] leading-none font-medium text-white sm:text-[2rem]">
+                      {level > 0 && (
+                        <MasteryDot level={level} label={t.mastery[level]} className="absolute top-2 right-2" />
+                      )}
+                      <span
+                        className={cx(
+                          'font-jp text-[1.75rem] leading-none text-ink transition-colors sm:text-[2.05rem]',
+                          hoverText,
+                        )}
+                      >
                         {k.kana}
                       </span>
-                      <span className="mt-1.5 text-[11px] font-medium text-sumi-500 transition-colors group-hover:text-sumi-300">
-                        {k.romaji}
-                      </span>
+                      <span className="text-[11px] text-faint">{k.romaji}</span>
                     </button>
-                  ) : (
-                    <div key={`empty-${row.id}-${i}`} aria-hidden="true" className="rounded-xl bg-white/[0.015]" />
-                  ),
-                )}
+                  )
+                })}
               </div>
             </article>
           ))}
         </div>
 
-        <p className="mt-5 text-xs leading-relaxed text-sumi-500">
-          Le point coloré en haut à droite de chaque case indique votre progression :{' '}
-          <span className="text-sumi-400">gris</span> = à découvrir, <span className="text-gold-400">or</span> = en
-          cours, <span className="text-ai-400">bleu</span> = en bonne voie,{' '}
-          <span className="text-jade-400">vert</span> = maîtrisé.
-        </p>
+        <p className="mt-5 max-w-2xl text-xs leading-relaxed text-faint">{t.kanaPage.legendNote}</p>
       </section>
 
       {selected && (

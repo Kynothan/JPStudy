@@ -18,39 +18,9 @@ export interface Question {
   options: Kana[]
 }
 
-export interface ModeInfo {
-  id: QuizMode
-  label: string
-  prompt: string
-  hint: string
-}
+export const QUIZ_MODE_IDS: QuizMode[] = ['kana-to-romaji', 'romaji-to-kana', 'listen-to-kana']
 
-export const QUIZ_MODES: ModeInfo[] = [
-  {
-    id: 'kana-to-romaji',
-    label: 'Kana → Rōmaji',
-    prompt: 'Comment se lit ce kana ?',
-    hint: 'Lisez le kana et choisissez sa transcription.',
-  },
-  {
-    id: 'romaji-to-kana',
-    label: 'Rōmaji → Kana',
-    prompt: 'Quel kana correspond à ce son ?',
-    hint: 'Retrouvez le kana qui se prononce ainsi.',
-  },
-  {
-    id: 'listen-to-kana',
-    label: 'Écoute → Kana',
-    prompt: 'Quel kana entendez-vous ?',
-    hint: 'Écoutez le son, puis choisissez le kana.',
-  },
-]
-
-export function modeInfo(mode: QuizMode): ModeInfo {
-  const info = QUIZ_MODES.find((m) => m.id === mode)
-  if (!info) throw new Error(`Mode inconnu : ${mode}`)
-  return info
-}
+export const QUIZ_MODE_SETTINGS: QuizModeSetting[] = ['mix', ...QUIZ_MODE_IDS]
 
 export function shuffle<T>(items: T[]): T[] {
   const arr = [...items]
@@ -112,7 +82,7 @@ export function buildQuestions(cfg: QuizConfig, poolOverride?: Kana[]): Question
   if (cfg.mode === 'mix') {
     modes = []
     while (modes.length < count) {
-      modes.push(...shuffle<QuizMode>(['kana-to-romaji', 'romaji-to-kana', 'listen-to-kana']))
+      modes.push(...shuffle<QuizMode>(QUIZ_MODE_IDS))
     }
     modes = modes.slice(0, count)
   } else {

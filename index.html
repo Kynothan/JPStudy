@@ -1,21 +1,41 @@
 <!doctype html>
-<html lang="fr" class="dark">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="JPStudy — apprenez les hiragana et les katakana : tableaux interactifs, audio, ordre des traits, entraînement à l'écriture et quiz."
+      content="Apprenez les hiragana et les katakana à votre rythme : tableaux interactifs, audio, ordre des traits, entraînement à l'écriture et quiz ciblés."
     />
-    <meta name="theme-color" content="#0d0f14" />
+    <meta name="theme-color" content="#f1ebdd" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Outfit:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
     <title>JPStudy — Apprendre les kana</title>
+    <script>
+      // Applique le thème et la langue avant le premier rendu (évite tout flash).
+      ;(function () {
+        try {
+          var pref = localStorage.getItem('jpstudy.theme.v1') || 'system'
+          var dark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', dark ? '#14120f' : '#f1ebdd')
+          var lang = localStorage.getItem('jpstudy.lang.v1')
+          if (lang !== 'fr' && lang !== 'en') {
+            lang = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en'
+          }
+          document.documentElement.lang = lang
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

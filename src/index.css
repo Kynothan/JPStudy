@@ -1,106 +1,162 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-jp: "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Hiragino Sans", sans-serif;
+/* ------------------------------------------------------------------ */
+/*  Thème « carnet d'étude » : papier washi (clair) / encre sumi (sombre) */
+/* ------------------------------------------------------------------ */
 
-  --color-ink-950: #080a0f;
-  --color-ink-900: #0c0f15;
-  --color-ink-850: #10141c;
-  --color-ink-800: #151a24;
-  --color-ink-700: #1d2432;
-  --color-ink-600: #2a3345;
-  --color-ink-500: #3c4860;
+:root,
+[data-theme="light"] {
+  --paper: #f1ebdd;
+  --paper-deep: #e8dfcc;
+  --surface: #faf6ec;
+  --surface-2: #f4eee0;
+  --ink: #1d1a16;
+  --ink-soft: #464038;
+  --muted: #6a6153;
+  --faint: #7a7060;
+  --line: rgba(29, 26, 22, 0.14);
+  --line-strong: rgba(29, 26, 22, 0.34);
+  --shu: #be3a2a;
+  --shu-ink: #9d2f22;
+  --on-shu: #fdf9f0;
+  --ai: #2f4c66;
+  --gold: #93671a;
+  --jade: #2a6f53;
+  --shadow: 0 24px 60px -28px rgba(29, 26, 22, 0.4);
+}
 
-  --color-sumi-200: #d5dbe8;
-  --color-sumi-300: #aeb8cc;
-  --color-sumi-400: #8591a8;
-  --color-sumi-500: #62708a;
-  --color-sumi-600: #47536b;
+[data-theme="dark"] {
+  --paper: #14120f;
+  --paper-deep: #0f0e0c;
+  --surface: #1b1916;
+  --surface-2: #221f1b;
+  --ink: #ece5d6;
+  --ink-soft: #cfc7b6;
+  --muted: #a1998a;
+  --faint: #8d8475;
+  --line: rgba(236, 229, 214, 0.13);
+  --line-strong: rgba(236, 229, 214, 0.34);
+  --shu: #e0604b;
+  --shu-ink: #ee7f6b;
+  --on-shu: #1a0e0b;
+  --ai: #8fa9c7;
+  --gold: #d2a559;
+  --jade: #6db896;
+  --shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.75);
+}
 
-  --color-shu-300: #ffa596;
-  --color-shu-400: #ff7c67;
-  --color-shu-500: #ff5a45;
-  --color-shu-600: #e8432f;
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-jp: "Zen Kaku Gothic New", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
 
-  --color-ai-300: #b3c1ff;
-  --color-ai-400: #8ea3ff;
-  --color-ai-500: #6b86f5;
-  --color-ai-600: #4a63d6;
-
-  --color-jade-300: #8de8cb;
-  --color-jade-400: #4fd1a5;
-  --color-jade-500: #21b283;
-
-  --color-gold-300: #f8d38c;
-  --color-gold-400: #f4bd55;
-  --color-gold-500: #dfa236;
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-shu: var(--shu);
+  --color-shu-ink: var(--shu-ink);
+  --color-on-shu: var(--on-shu);
+  --color-ai: var(--ai);
+  --color-gold: var(--gold);
+  --color-jade: var(--jade);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply min-h-screen bg-ink-950 font-sans text-sumi-200 antialiased;
-    background-image:
-      radial-gradient(60rem 32rem at 85% -10%, rgba(255, 90, 69, 0.09), transparent 60%),
-      radial-gradient(52rem 30rem at 0% 0%, rgba(107, 134, 245, 0.08), transparent 55%),
-      radial-gradient(40rem 26rem at 50% 110%, rgba(79, 209, 165, 0.05), transparent 60%);
-    background-attachment: fixed;
+    @apply min-h-screen bg-paper font-sans text-ink antialiased;
+    /* grain de papier très discret, sans calque au-dessus du contenu */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    text-wrap: pretty;
   }
 
   ::selection {
-    background: rgba(255, 90, 69, 0.35);
-    color: #fff;
+    background: var(--shu);
+    color: var(--on-shu);
   }
 
   * {
-    scrollbar-color: #2a3345 transparent;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  :focus-visible {
+    outline-color: var(--shu);
   }
 }
 
 @layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[72rem] px-5 sm:px-8;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold tracking-[0.18em] uppercase;
+  }
+
   .card {
-    @apply rounded-2xl border border-white/[0.07] bg-ink-850/80 backdrop-blur-sm;
+    @apply rounded-[4px] border border-line bg-surface;
   }
 
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shu-400;
-  }
-
-  .btn-sm {
-    @apply gap-1.5 rounded-lg px-3 py-1.5 text-xs;
-  }
-
-  .btn-lg {
-    @apply rounded-2xl px-6 py-3.5 text-base;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[3px] border px-4 py-2.5 text-sm font-medium transition-colors duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shu disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .btn-primary {
-    @apply bg-shu-500 text-white shadow-[0_10px_30px_-10px_rgba(255,90,69,0.7)] hover:bg-shu-400;
+    @apply border-shu bg-shu text-on-shu hover:border-shu-ink hover:bg-shu-ink;
   }
 
   .btn-outline {
-    @apply border border-white/15 bg-white/[0.03] text-sumi-200 hover:border-shu-400/50 hover:bg-white/[0.06] hover:text-white;
+    @apply border-line-strong bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-paper;
   }
 
   .btn-ghost {
-    @apply text-sumi-300 hover:bg-white/[0.06] hover:text-white;
+    @apply border-transparent bg-transparent text-muted hover:bg-ink/[0.06] hover:text-ink;
   }
 
   .btn-danger {
-    @apply border border-shu-500/40 bg-shu-500/10 text-shu-300 hover:bg-shu-500/20;
+    @apply border-shu/45 bg-shu/10 text-shu hover:border-shu hover:bg-shu hover:text-on-shu;
   }
 
-  .eyebrow {
-    @apply text-xs font-semibold tracking-[0.22em] uppercase;
+  .btn-sm {
+    @apply gap-1.5 px-3 py-1.5 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-5 py-3;
+  }
+
+  /* Cases cliquables (config quiz, filtres) */
+  .choice {
+    @apply cursor-pointer rounded-[3px] border border-line bg-transparent transition-colors duration-150 hover:border-line-strong;
+  }
+
+  .choice-active {
+    @apply border-ink bg-ink/[0.055];
   }
 
   .field-label {
-    @apply mb-2 block text-xs font-semibold tracking-[0.14em] text-sumi-400 uppercase;
+    @apply text-[11px] font-semibold tracking-[0.18em] text-faint uppercase;
+  }
+
+  /* Grille à filets façon table d'imprimerie : contour haut/gauche, cellules droite/bas */
+  .tile-grid {
+    @apply grid border-t border-l border-line;
+  }
+
+  .tile-grid > * {
+    @apply border-r border-b border-line;
   }
 }
 
@@ -139,16 +195,16 @@
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-pop-in {
-  animation: pop-in 0.2s ease-out both;
+  animation: pop-in 0.18s ease-out both;
 }
 
 @keyframes fade-in {
@@ -161,10 +217,13 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 0.18s ease-out both;
+  animation: fade-in 0.16s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .stroke-path.active {
     animation: none;
     stroke-dashoffset: 0;

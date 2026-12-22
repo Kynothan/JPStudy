@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getStrokes } from '../data/strokes'
-import { cx } from './ui'
-import { GuideGrid, IconButton } from './ui'
+import { useI18n } from '../i18n/I18nContext'
+import { cx, GuideGrid, IconButton } from './ui'
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, ResetIcon } from './Icons'
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
 const TICK_MS = 780
 
 export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className }: Props) {
+  const { t } = useI18n()
   const data = getStrokes(kana)
   const strokes = data?.strokes ?? []
   const total = strokes.length
@@ -70,23 +71,25 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
     setStep(0)
   }
 
+  const playLabel = playing ? t.strokes.pause : step >= total && total > 0 ? t.strokes.replay : t.strokes.play
+
   return (
-    <div className={cx('card flex flex-col gap-4 p-4', className)}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold tracking-[0.16em] text-sumi-500 uppercase">Ordre des traits</span>
-        <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs font-medium text-sumi-300">
-          {Math.min(step, total)} / {total} trait{total > 1 ? 's' : ''}
+    <div className={cx('flex flex-col gap-4', className)}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="label text-faint">{t.strokes.title}</span>
+        <span className="text-xs text-muted tabular-nums">
+          {t.strokes.counter(Math.min(step, total), total)}
         </span>
       </div>
 
-      <div className="relative mx-auto aspect-square w-full max-w-[280px] overflow-hidden rounded-2xl border border-white/[0.06] bg-ink-900/70">
+      <div className="relative mx-auto aspect-square w-full max-w-[240px] overflow-hidden rounded-[3px] border border-line bg-paper">
         <GuideGrid />
         {data ? (
           <svg
             viewBox={data.vb}
-            className={cx('absolute inset-0 h-full w-full p-5', accent === 'shu' ? 'text-shu-400' : 'text-ai-400')}
+            className={cx('absolute inset-0 h-full w-full p-6', accent === 'shu' ? 'text-shu' : 'text-ai')}
             role="img"
-            aria-label={`Animation de l'ordre des traits pour ${kana}`}
+            aria-label={t.strokes.ariaAnim(kana)}
           >
             {strokes.map((d, i) => (
               <path
@@ -98,36 +101,38 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
             ))}
           </svg>
         ) : (
-          <div className="grid h-full place-items-center font-jp text-6xl text-sumi-400">{kana}</div>
+          <div className="grid h-full place-items-center font-jp text-6xl text-faint">{kana}</div>
         )}
       </div>
 
       <div className="flex items-center justify-center gap-2">
-        <IconButton onClick={prev} disabled={step === 0} aria-label="Trait précédent" title="Trait précédent">
-          <ChevronLeftIcon className="h-4.5 w-4.5" />
+        <IconButton onClick={prev} disabled={step === 0} aria-label={t.strokes.prev} title={t.strokes.prev}>
+          <ChevronLeftIcon className="h-4 w-4" />
         </IconButton>
         <button
           type="button"
           onClick={togglePlay}
           disabled={total === 0}
-          className="btn btn-primary h-11 w-11 rounded-full p-0"
-          aria-label={playing ? 'Mettre en pause' : step >= total && total > 0 ? 'Rejouer le tracé' : 'Lire le tracé'}
-          title={playing ? 'Pause' : step >= total && total > 0 ? 'Rejouer' : 'Lire'}
+          className="btn btn-primary h-9 w-9 rounded-[3px] p-0"
+          aria-label={playLabel}
+          title={playLabel}
         >
-          {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="h-5 w-5" />}
+          {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
         </button>
-        <IconButton onClick={next} disabled={step >= total} aria-label="Trait suivant" title="Trait suivant">
-          <ChevronRightIcon className="h-4.5 w-4.5" />
+        <IconButton onClick={next} disabled={step >= total} aria-label={t.strokes.next} title={t.strokes.next}>
+          <ChevronRightIcon className="h-4 w-4" />
         </IconButton>
         <IconButton
           onClick={reset}
           disabled={step === 0 && !playing}
-          aria-label="Recommencer le tracé"
-          title="Recommencer"
+          aria-label={t.strokes.reset}
+          title={t.strokes.reset}
         >
-          <ResetIcon className="h-4.5 w-4.5" />
+          <ResetIcon className="h-4 w-4" />
         </IconButton>
       </div>
+
+      <p className="text-center text-[11px] leading-relaxed text-faint">{t.strokes.hint}</p>
     </div>
   )
 }
