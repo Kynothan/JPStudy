@@ -7,6 +7,7 @@ import {
   rowsOfGroup,
   type Kana,
   type KanaScript,
+  type RowGroup,
   type RowId,
 } from '../data/kana'
 import { getStrokes } from '../data/strokes'
@@ -616,6 +617,23 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
         },
       }))
 
+    const toggleRowGroup = (s: KanaScript, group: RowGroup) => {
+      const ids = rowsOfGroup(s, group).map((r) => r.id)
+      setConfig((prev) => {
+        const current = prev.rows[s]
+        const allOn = ids.every((id) => current.includes(id))
+        return {
+          ...prev,
+          rows: {
+            ...prev.rows,
+            [s]: allOn
+              ? current.filter((id) => !ids.includes(id))
+              : Array.from(new Set([...current, ...ids])),
+          },
+        }
+      })
+    }
+
     const toggleMode = (m: PracticeMode) =>
       setConfig((prev) => ({
         ...prev,
@@ -824,15 +842,35 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                               {allSelected ? t.practice.selectNone : t.practice.selectAll}
                             </button>
                           </div>
-                          {(['base', 'voiced', 'yoon'] as const).map((group) => (
+                          {(['base', 'voiced', 'yoon'] as const).map((group) => {
+                            const groupRows = rowsOfGroup(s, group)
+                            const groupIds = groupRows.map((r) => r.id)
+                            const groupAllOn = groupIds.every((id) => selectedRows.includes(id))
+                            const groupOnCount = groupIds.filter((id) => selectedRows.includes(id)).length
+                            return (
                             <div key={group} className="mt-3 first:mt-0">
-                              <p className="label mb-1.5 text-[10px] text-faint">
-                                {group === 'base'
-                                  ? t.kanaPage.tablesTitle
-                                  : group === 'voiced'
-                                    ? t.kanaPage.voicedTitle
-                                    : t.kanaPage.yoonTitle}
-                              </p>
+                              <button
+                                type="button"
+                                onClick={() => toggleRowGroup(s, group)}
+                                aria-pressed={groupAllOn}
+                                className="mb-1.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-[3px] px-1 py-0.5 text-left"
+                              >
+                                <span className="label text-[10px] text-ink">
+                                  {group === 'base'
+                                    ? t.kanaPage.tablesTitle
+                                    : group === 'voiced'
+                                      ? t.kanaPage.voicedTitle
+                                      : t.kanaPage.yoonTitle}
+                                </span>
+                                <span className="flex items-center gap-1.5 text-[11px] text-faint">
+                                  {groupOnCount > 0 && groupOnCount < groupIds.length ? (
+                                    <span className="tabular-nums">
+                                      {groupOnCount}/{groupIds.length}
+                                    </span>
+                                  ) : null}
+                                  <SelectMark active={groupAllOn} />
+                                </span>
+                              </button>
                               <div className="grid gap-1.5">
                                 {rowsOfGroup(s, group).map((row) => {
                                   const active = selectedRows.includes(row.id)
@@ -883,7 +921,8 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                                 })}
                               </div>
                             </div>
-                          ))}
+                            )
+                          })}
                         </div>
                       )
                     })}
