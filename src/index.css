@@ -47,7 +47,7 @@
 
 @theme inline {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-serif: "Shippori Mincho", "IBM Plex Serif", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
   --font-jp: "Zen Kaku Gothic New", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
 
   --color-paper: var(--paper);
