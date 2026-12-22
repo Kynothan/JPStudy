@@ -1,8 +1,9 @@
 # JPStudy — 日本語を学ぼう
 
-Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらがな) et les 46 **katakana** (カタカナ). On peut les lire, les écouter, apprendre à les écrire et s'entraîner avec des quiz.
+[![Page GitHub](https://img.shields.io/badge/Page%20GitHub-kynothan.github.io%2FJPStudy-2ea44f?style=for-the-badge&logo=githubpages&logoColor=white)](https://kynothan.github.io/JPStudy/)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Soutenir%20MusicPet-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/kynothan)
 
-> Site en production : https://kynothan.github.io/JPStudy/
+Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらがな) et les 46 **katakana** (カタカナ). On peut les lire, les écouter, apprendre à les écrire et s'entraîner avec des quiz.
 
 ## Fonctionnalités
 
