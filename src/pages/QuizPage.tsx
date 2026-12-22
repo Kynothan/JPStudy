@@ -1104,13 +1104,24 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
       answered && !wasCorrect && outcome
         ? (() => {
             if (outcome.chosen) {
+              const chosen = outcome.chosen
               return (
-                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span>{t.quiz.youAnswered}</span>
-                  <strong className="font-jp text-sm leading-none font-semibold text-ink">
-                    {outcome.chosen.kana}
-                  </strong>
-                  <span className="font-serif">({outcome.chosen.romaji})</span>
+                <span className="flex flex-col items-center gap-0.5">
+                  <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+                    <span>{t.quiz.youAnswered}</span>
+                    <strong className="font-jp text-sm leading-none font-semibold text-ink">
+                      {chosen.kana}
+                    </strong>
+                    <span className="font-serif">({chosen.romaji})</span>
+                  </span>
+                  {question.kind === 'word' && (
+                    <span className="text-[11px] leading-snug text-faint">
+                      {t.quiz.wordMeaningLine(
+                        (chosen as Word).emoji,
+                        lang === 'fr' ? (chosen as Word).fr : (chosen as Word).en,
+                      )}
+                    </span>
+                  )}
                 </span>
               )
             }
@@ -1137,15 +1148,38 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
               const typedValue = outcome.typed ?? ''
               const matched = findWordByRomaji(typedValue)
               return matched ? (
-                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span>{t.quiz.youAnswered}</span>
-                  <strong className="font-jp text-sm leading-none font-semibold text-ink">
-                    {matched.kana}
-                  </strong>
-                  <span className="font-serif">({typedValue})</span>
+                <span className="flex flex-col items-center gap-0.5">
+                  <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+                    <span>{t.quiz.youAnswered}</span>
+                    <strong className="font-jp text-sm leading-none font-semibold text-ink">
+                      {matched.kana}
+                    </strong>
+                    <span className="font-serif">({typedValue})</span>
+                  </span>
+                  <span className="text-[11px] leading-snug text-faint">
+                    {t.quiz.wordMeaningLine(matched.emoji, lang === 'fr' ? matched.fr : matched.en)}
+                  </span>
                 </span>
               ) : (
                 t.quiz.answeredWrong(typedValue || '—')
+              )
+            }
+            // Composition en kana : on retrouve le mot saisi pour en afficher le sens
+            const composed = WORDS.find((w) => w.kana === outcome.typed)
+            if (composed) {
+              return (
+                <span className="flex flex-col items-center gap-0.5">
+                  <span className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+                    <span>{t.quiz.youAnswered}</span>
+                    <strong className="font-jp text-sm leading-none font-semibold text-ink">
+                      {composed.kana}
+                    </strong>
+                    <span className="font-serif">({composed.romaji})</span>
+                  </span>
+                  <span className="text-[11px] leading-snug text-faint">
+                    {t.quiz.wordMeaningLine(composed.emoji, lang === 'fr' ? composed.fr : composed.en)}
+                  </span>
+                </span>
               )
             }
             return t.quiz.answeredWrong(outcome.typed || '—')
@@ -1406,12 +1440,6 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 <span className="font-serif text-5xl leading-none font-medium text-ink sm:text-6xl">
                   {question.target.romaji}
                 </span>
-                <span className="text-sm text-muted">
-                  {t.quiz.wordMeaningLine(
-                    question.target.emoji,
-                    lang === 'fr' ? question.target.fr : question.target.en,
-                  )}
-                </span>
                 <button
                   type="button"
                   onClick={() => speak(question.target.kana)}
@@ -1491,12 +1519,6 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
                 <div className="flex min-h-24 flex-col items-center justify-center gap-1.5">
                   <span className="font-serif text-5xl leading-none font-medium text-ink sm:text-6xl">
                     {question.target.romaji}
-                  </span>
-                  <span className="text-sm text-muted">
-                    {t.quiz.wordMeaningLine(
-                      question.target.emoji,
-                      lang === 'fr' ? question.target.fr : question.target.en,
-                    )}
                   </span>
                 </div>
 
@@ -1774,9 +1796,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
             ? t.quiz.done.good
             : t.quiz.done.keepGoing
 
+    const meaningOf = (w: Word): string => t.quiz.wordMeaningLine(w.emoji, lang === 'fr' ? w.fr : w.en)
     const mistakeLine = (m: Answer): string => {
       if (m.chosen) {
-        return t.quiz.answeredWrong(`${m.chosen.kana} (${m.chosen.romaji})`)
+        const suffix = m.question.kind === 'word' ? ` · ${meaningOf(m.chosen as Word)}` : ''
+        return t.quiz.answeredWrong(`${m.chosen.kana} (${m.chosen.romaji})${suffix}`)
       }
       if (m.question.kind === 'kana') {
         if (m.question.mode === 'kana-to-typing') {
@@ -1790,9 +1814,14 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
       if (m.question.mode === 'word-to-typing') {
         const typedValue = m.typed ?? '—'
         const matched = findWordByRomaji(typedValue)
-        return t.quiz.answeredWrong(matched ? `${matched.kana} (${typedValue})` : typedValue)
+        return t.quiz.answeredWrong(
+          matched ? `${matched.kana} (${typedValue}) · ${meaningOf(matched)}` : typedValue,
+        )
       }
-      return t.quiz.answeredWrong(m.typed ?? '—')
+      const composed = WORDS.find((w) => w.kana === m.typed)
+      return t.quiz.answeredWrong(
+        composed ? `${composed.kana} (${composed.romaji}) · ${meaningOf(composed)}` : (m.typed ?? '—'),
+      )
     }
 
     doneScreen = (
