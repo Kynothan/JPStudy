@@ -22,7 +22,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 - [Vite 8](https://vite.dev)
 - [Tailwind CSS 4](https://tailwindcss.com) — jetons de thème sémantiques (`--paper`, `--ink`, `--shu`, `--ai`…) déclarés par thème puis exposés via `@theme inline`
 - i18n et thème maison, sans dépendance : contextes React (`src/i18n`, `src/theme`), dictionnaires typés FR/EN, persistance `localStorage`
-- `react-router` non utilisé : la navigation repose sur le hash (`#/kana`, `#/ecriture`, `#/quiz`, `#/progression`), ce qui évite toute configuration de routage côté GitHub Pages.
+- `react-router` non utilisé : la navigation repose sur l'API History (`/JPStudy/`, `/JPStudy/writing`, `/JPStudy/practice`, `/JPStudy/progress`) avec `pushState`/`popstate`. Comme GitHub Pages n'a pas de réécriture serveur, le build copie `index.html` en `404.html` (plugin Vite) pour que les liens directs et les rechargements chargent l'application ; les anciens liens (`#/quiz`, `#/ecriture`, `#/progression`, `/JPStudy/ecriture`…) sont redirigés automatiquement.
 
 ## Direction artistique
 
@@ -55,7 +55,7 @@ Si le dépôt est renommé, adapter `base` dans `vite.config.ts`.
 
 ```
 src/
-  App.tsx                 # coquille + navigation par hash + état de la progression
+  App.tsx                 # coquille + navigation (History API) + état de la progression
   routes.ts               # définition des onglets
   i18n/
     messages.ts           # dictionnaires FR et EN typés (type Messages)

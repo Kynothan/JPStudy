@@ -699,7 +699,21 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
               </span>
             )
           : question.mode === 'kana-to-typing'
-            ? t.quiz.answeredWrong(outcome.typed ?? '—')
+            ? (() => {
+                const typedValue = outcome.typed ?? ''
+                const typedKana = findKanaByRomaji(typedValue, question.target.script)
+                return typedKana ? (
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span>{t.quiz.youAnswered}</span>
+                    <strong className="font-jp text-sm leading-none font-semibold text-ink">
+                      {typedKana.kana}
+                    </strong>
+                    <span className="font-serif">({typedValue})</span>
+                  </span>
+                ) : (
+                  t.quiz.answeredWrong(typedValue || '—')
+                )
+              })()
             : outcome.helped
               ? t.quiz.answeredHelp
               : t.quiz.answeredDraw
@@ -1083,7 +1097,11 @@ export function QuizPage({ onStats, onPlayingChange }: Props) {
       if (m.chosen) {
         return t.quiz.answeredWrong(`${m.chosen.kana} (${m.chosen.romaji})`)
       }
-      if (m.question.mode === 'kana-to-typing') return t.quiz.answeredWrong(m.typed ?? '—')
+      if (m.question.mode === 'kana-to-typing') {
+        const typedValue = m.typed ?? '—'
+        const typedKana = findKanaByRomaji(typedValue, m.question.target.script)
+        return t.quiz.answeredWrong(typedKana ? `${typedKana.kana} (${typedValue})` : typedValue)
+      }
       if (m.helped) return t.quiz.answeredHelp
       return t.quiz.answeredDraw
     }

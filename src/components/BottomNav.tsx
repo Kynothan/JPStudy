@@ -10,9 +10,9 @@ interface Props {
 
 const NAV_ICONS = {
   kana: GridIcon,
-  ecriture: PenIcon,
-  quiz: QuizIcon,
-  progression: ChartIcon,
+  writing: PenIcon,
+  practice: QuizIcon,
+  progress: ChartIcon,
 } as const
 
 /** Barre de navigation basse, façon application mobile (masquée à partir de md). */

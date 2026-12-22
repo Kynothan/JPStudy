@@ -7,18 +7,18 @@ import { WritingPage } from './pages/WritingPage'
 import { QuizPage } from './pages/QuizPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { applyAnswer, loadStats, saveStats, type StatsMap } from './lib/progress'
-import { parseHash, type Route } from './routes'
+import { parseLocation, pathFor, type Route } from './routes'
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(() => parseHash())
+  const [route, setRoute] = useState<Route>(() => parseLocation())
   const [stats, setStats] = useState<StatsMap>(() => loadStats())
   const [writingTarget, setWritingTarget] = useState<string | null>(null)
   const [quizPlaying, setQuizPlaying] = useState(false)
 
   useEffect(() => {
-    const onHash = () => setRoute(parseHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPop = () => setRoute(parseLocation())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
 
   // À chaque changement d'onglet, on revient en haut de page
@@ -31,13 +31,16 @@ export default function App() {
   }, [stats])
 
   const navigate = useCallback((next: Route) => {
-    if (window.location.hash !== `#/${next}`) window.location.hash = `#/${next}`
+    const target = pathFor(next)
+    if (window.location.pathname !== target) {
+      window.history.pushState(null, '', target)
+    }
     setRoute(next)
   }, [])
 
   const go = useCallback(
     (next: Route) => {
-      if (next !== 'ecriture') setWritingTarget(null)
+      if (next !== 'writing') setWritingTarget(null)
       navigate(next)
     },
     [navigate],
@@ -46,7 +49,7 @@ export default function App() {
   const openWriting = useCallback(
     (kana: string) => {
       setWritingTarget(kana)
-      navigate('ecriture')
+      navigate('writing')
     },
     [navigate],
   )
@@ -64,14 +67,14 @@ export default function App() {
       <Header route={route} onNavigate={go} />
 
       <main className="flex-1">
-        {route === 'kana' && <KanaPage stats={stats} onPractice={openWriting} onQuiz={() => go('quiz')} />}
-        {route === 'ecriture' && <WritingPage target={writingTarget} />}
-        {route === 'quiz' && <QuizPage onStats={recordAnswer} onPlayingChange={setQuizPlaying} />}
-        {route === 'progression' && <ProgressPage stats={stats} onReset={resetStats} onQuiz={() => go('quiz')} />}
+        {route === 'kana' && <KanaPage stats={stats} onPractice={openWriting} onQuiz={() => go('practice')} />}
+        {route === 'writing' && <WritingPage target={writingTarget} />}
+        {route === 'practice' && <QuizPage onStats={recordAnswer} onPlayingChange={setQuizPlaying} />}
+        {route === 'progress' && <ProgressPage stats={stats} onReset={resetStats} onQuiz={() => go('practice')} />}
       </main>
 
       <Footer />
-      {!(route === 'quiz' && quizPlaying) && <BottomNav route={route} onNavigate={go} />}
+      {!(route === 'practice' && quizPlaying) && <BottomNav route={route} onNavigate={go} />}
     </div>
   )
 }
