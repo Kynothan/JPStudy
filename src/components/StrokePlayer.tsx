@@ -12,6 +12,8 @@ interface Props {
 }
 
 const TICK_MS = 780
+/** Pause sur le tracé complet avant de recommencer la boucle */
+const LOOP_HOLD_MS = 5500
 
 export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className }: Props) {
   const { t } = useI18n()
@@ -27,33 +29,21 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
     setPlaying(autoPlay)
   }, [kana, autoPlay])
 
-  // Lecture automatique : un trait toutes les TICK_MS.
+  // Lecture en boucle : un trait toutes les TICK_MS, puis pause sur le tracé
+  // complet et on recommence tant que la lecture est active.
   useEffect(() => {
     if (!playing || total === 0) return
     if (step >= total) {
-      setPlaying(false)
-      return
+      const hold = window.setTimeout(() => setStep(0), LOOP_HOLD_MS)
+      return () => window.clearTimeout(hold)
     }
     const delay = step === 0 ? 240 : TICK_MS
     const timer = window.setTimeout(() => setStep((s) => Math.min(total, s + 1)), delay)
     return () => window.clearTimeout(timer)
   }, [playing, step, total])
 
-  const restart = () => {
-    setStep(0)
-    setPlaying(true)
-  }
-
   const togglePlay = () => {
-    if (playing) {
-      setPlaying(false)
-      return
-    }
-    if (step >= total) {
-      restart()
-      return
-    }
-    setPlaying(true)
+    setPlaying((p) => !p)
   }
 
   const prev = () => {
@@ -66,12 +56,12 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
     setStep((s) => Math.min(total, s + 1))
   }
 
-  const reset = () => {
+  const stop = () => {
     setPlaying(false)
     setStep(0)
   }
 
-  const playLabel = playing ? t.strokes.pause : step >= total && total > 0 ? t.strokes.replay : t.strokes.play
+  const playLabel = playing ? t.strokes.pause : t.strokes.play
 
   return (
     <div className={cx('flex flex-col gap-4', className)}>
@@ -115,6 +105,7 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
           disabled={total === 0}
           className="btn btn-primary h-10 w-10 rounded-[3px] p-0 sm:h-9 sm:w-9"
           aria-label={playLabel}
+          aria-pressed={playing}
           title={playLabel}
         >
           {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
@@ -123,10 +114,10 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
           <ChevronRightIcon className="h-4 w-4" />
         </IconButton>
         <IconButton
-          onClick={reset}
+          onClick={stop}
           disabled={step === 0 && !playing}
-          aria-label={t.strokes.reset}
-          title={t.strokes.reset}
+          aria-label={t.strokes.stop}
+          title={t.strokes.stop}
         >
           <ResetIcon className="h-4 w-4" />
         </IconButton>

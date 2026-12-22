@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   KANA_BY_CHAR,
   KANA_ROWS,
@@ -11,9 +11,9 @@ import {
 import { speak, useJaVoiceAvailable } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { StrokePlayer } from '../components/StrokePlayer'
-import { WritingPad } from '../components/WritingPad'
+import { WritingPad, type WritingPadHandle } from '../components/WritingPad'
 import { cx } from '../components/ui'
-import { ResetIcon, SpeakerIcon } from '../components/Icons'
+import { ResetIcon, SpeakerIcon, TrashIcon } from '../components/Icons'
 
 interface Props {
   target: string | null
@@ -25,14 +25,14 @@ export function WritingPage({ target }: Props) {
   const [script, setScript] = useState<KanaScript>(() => scriptOfChar(initial))
   const [selectedChar, setSelectedChar] = useState(initial)
   const [showGuide, setShowGuide] = useState(true)
-  const [resetKey, setResetKey] = useState(0)
+  const [strokeCount, setStrokeCount] = useState(0)
+  const padRef = useRef<WritingPadHandle>(null)
   const jaVoice = useJaVoiceAvailable()
 
   useEffect(() => {
     if (target && KANA_BY_CHAR[target]) {
       setSelectedChar(target)
       setScript(scriptOfChar(target))
-      setResetKey((k) => k + 1)
     }
   }, [target])
 
@@ -48,14 +48,12 @@ export function WritingPage({ target }: Props) {
     setScript(s)
     if (s !== kana.script) {
       setSelectedChar(KANA_ROWS[s][0].items[0].kana)
-      setResetKey((k) => k + 1)
     }
   }
 
   const chooseKana = (ch: string) => {
     if (ch === selectedChar) return
     setSelectedChar(ch)
-    setResetKey((k) => k + 1)
   }
 
   return (
@@ -89,9 +87,14 @@ export function WritingPage({ target }: Props) {
             </button>
           </div>
 
-          <WritingPad key={`${kana.kana}-${resetKey}`} kana={kana.kana} showGuide={showGuide} />
+          <WritingPad
+            ref={padRef}
+            kana={kana.kana}
+            showGuide={showGuide}
+            onStrokesChange={setStrokeCount}
+          />
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-muted select-none hover:text-ink">
               <input
                 type="checkbox"
@@ -101,10 +104,26 @@ export function WritingPage({ target }: Props) {
               />
               {t.writingPage.showGuide}
             </label>
-            <button type="button" onClick={() => setResetKey((k) => k + 1)} className="btn btn-ghost btn-sm">
-              <ResetIcon className="h-3.5 w-3.5" />
-              {t.writingPage.clearPad}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => padRef.current?.undo()}
+                disabled={strokeCount === 0}
+                className="btn btn-outline btn-sm"
+              >
+                <ResetIcon className="h-3.5 w-3.5" />
+                {t.writingPage.undoStroke}
+              </button>
+              <button
+                type="button"
+                onClick={() => padRef.current?.clear()}
+                disabled={strokeCount === 0}
+                className="btn btn-ghost btn-sm"
+              >
+                <TrashIcon className="h-3.5 w-3.5" />
+                {t.writingPage.clearPad}
+              </button>
+            </div>
           </div>
 
           {!jaVoice && (

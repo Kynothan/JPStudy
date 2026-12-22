@@ -180,3 +180,12 @@ export function ChartIcon({ className }: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7" />
+      <path d="M10.2 10.5v5.2M13.8 10.5v5.2" />
+    </StrokeIcon>
+  )
+}
