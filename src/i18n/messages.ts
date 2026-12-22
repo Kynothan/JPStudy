@@ -254,7 +254,7 @@ export const fr = {
         prompt: 'Écrivez la lecture de ce mot',
       },
       'romaji-to-kana-typing': {
-        label: 'Écrire en japonais',
+        label: 'Écrire un mot',
         hint: 'Un mot est donné en rōmaji : composez-le avec les kana (pas de dessin).',
         prompt: 'Écrivez ce mot en japonais',
       },
@@ -297,6 +297,11 @@ export const fr = {
         label: 'Écrire la lecture',
         hint: "Un kana s'affiche : tapez sa lecture au clavier (ex. a).",
         prompt: 'Écrivez la lecture de ce kana',
+      },
+      'romaji-to-kana-typing': {
+        label: 'Écrire un kana',
+        hint: "Une lecture s'affiche : écrivez le kana correspondant (clavier japonais ou pavé de kana).",
+        prompt: 'Écrivez le kana correspondant',
       },
       'romaji-to-drawing': {
         label: 'Dessiner le kana',
@@ -698,7 +703,7 @@ export const en: Messages = {
         prompt: 'Type the reading of this word',
       },
       'romaji-to-kana-typing': {
-        label: 'Write in Japanese',
+        label: 'Write a word',
         hint: 'A word is given in romaji: build it with the kana keys (no drawing).',
         prompt: 'Write this word in Japanese',
       },
@@ -741,6 +746,11 @@ export const en: Messages = {
         label: 'Type the reading',
         hint: 'A kana appears: type its reading on the keyboard (e.g. a).',
         prompt: 'Type the reading of this kana',
+      },
+      'romaji-to-kana-typing': {
+        label: 'Write a kana',
+        hint: 'A reading appears: write the matching kana (Japanese keyboard or kana pad).',
+        prompt: 'Write the kana for this reading',
       },
       'romaji-to-drawing': {
         label: 'Draw the kana',

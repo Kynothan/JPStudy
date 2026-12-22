@@ -1,4 +1,4 @@
-import { ALL_KANA, KANA_ROWS, type Kana, type KanaScript, type RowId } from '../data/kana'
+import { ALL_KANA, KANA_BY_CHAR, KANA_ROWS, type Kana, type KanaScript, type RowId } from '../data/kana'
 import { getStrokes } from '../data/strokes'
 import { WORDS, type Word } from '../data/words'
 
@@ -7,6 +7,7 @@ export type PracticeMode =
   | 'romaji-to-kana'
   | 'listen-to-kana'
   | 'kana-to-typing'
+  | 'romaji-to-kana-typing'
   | 'romaji-to-drawing'
 
 export type WordPracticeMode =
@@ -61,6 +62,7 @@ export const PRACTICE_MODE_IDS: PracticeMode[] = [
   'romaji-to-kana',
   'listen-to-kana',
   'kana-to-typing',
+  'romaji-to-kana-typing',
   'romaji-to-drawing',
 ]
 
@@ -113,6 +115,18 @@ export function typedAnswerMatches(input: string, target: Kana): boolean {
   const value = input.trim().toLowerCase().replace(/\s+/g, '')
   if (!value) return false
   return value === target.romaji || target.alts.includes(value)
+}
+
+/**
+ * Vrai si les kana saisis correspondent au kana attendu (mode « Écrire un kana »).
+ * Accepte aussi un kana homophone de la même écriture (ex. じ / ぢ tous deux « ji »).
+ */
+export function kanaTypedMatches(input: string, target: Kana): boolean {
+  const value = input.trim()
+  if (!value) return false
+  if (value === target.kana) return true
+  const typed = KANA_BY_CHAR[value]
+  return !!typed && typed.script === target.script && typed.romaji === target.romaji
 }
 
 /** Kana d'une écriture donnée dont la lecture (ou une variante) correspond à la saisie */

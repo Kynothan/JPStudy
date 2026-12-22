@@ -21,6 +21,7 @@ import {
   findWordByRomaji,
   getPool,
   getWordPool,
+  kanaTypedMatches,
   PRACTICE_MODE_IDS,
   typedAnswerMatches,
   WORD_PRACTICE_MODE_IDS,
@@ -192,6 +193,17 @@ function ModeExample({ id }: { id: PracticeMode }) {
       </>
     )
   }
+  if (id === 'romaji-to-kana-typing') {
+    return (
+      <>
+        <span className="font-serif text-xl leading-none text-ink-soft">a</span>
+        {arrow}
+        <span className="grid h-7 w-7 place-items-center rounded-[3px] border border-line bg-paper text-shu">
+          <KeyboardIcon className="h-4 w-4" />
+        </span>
+      </>
+    )
+  }
   return (
     <>
       <span className="font-serif text-xl leading-none text-ink-soft">a</span>
@@ -259,6 +271,71 @@ function WordModeExample({ id }: { id: WordPracticeMode }) {
         <KeyboardIcon className="h-4 w-4" />
       </span>
     </>
+  )
+}
+
+/** Pavé de composition des kana (base, voisés, petits ゃゅょ, ー en katakana) */
+function ComposeKeypad({
+  script,
+  onKey,
+  withLong = true,
+}: {
+  script: KanaScript
+  onKey: (ch: string) => void
+  withLong?: boolean
+}) {
+  const { t } = useI18n()
+  return (
+    <div className="grid gap-1">
+      {KANA_ROWS[script]
+        .filter((r) => r.group === 'base' || r.group === 'voiced')
+        .map((row) => (
+          <div key={row.id} className="grid grid-cols-5 gap-1">
+            {row.cells.map((k, i) =>
+              k ? (
+                <button
+                  key={k.id}
+                  type="button"
+                  onClick={() => onKey(k.kana)}
+                  aria-label={t.practice.composeKeyAria(k.kana)}
+                  className="grid h-10 cursor-pointer place-items-center rounded-[3px] font-jp text-lg leading-none text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
+                >
+                  {k.kana}
+                </button>
+              ) : (
+                <span key={`empty-${row.id}-${i}`} aria-hidden="true" />
+              ),
+            )}
+          </div>
+        ))}
+      <div className="grid grid-cols-5 gap-1">
+        <span aria-hidden="true" />
+        {(script === 'katakana' ? ['ャ', 'ュ', 'ョ'] : ['ゃ', 'ゅ', 'ょ']).map((sm) => (
+          <button
+            key={sm}
+            type="button"
+            onClick={() => onKey(sm)}
+            aria-label={t.practice.composeKeyAria(sm)}
+            className="grid h-10 cursor-pointer place-items-center rounded-[3px] font-jp text-base leading-none text-ink-soft transition-colors hover:bg-ink hover:text-paper active:scale-95"
+          >
+            {sm}
+          </button>
+        ))}
+        <span aria-hidden="true" />
+      </div>
+      {withLong && script === 'katakana' && (
+        <div className="grid grid-cols-5 gap-1">
+          <button
+            type="button"
+            onClick={() => onKey('ー')}
+            aria-label={t.practice.composeKeyAria('ー')}
+            className="col-span-5 grid h-9 cursor-pointer place-items-center rounded-[3px] bg-ink/[0.05] font-jp text-lg leading-none text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
+          >
+            ー
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -357,7 +434,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
     if (stage !== 'playing' || !question) return
     const needsInput =
       question.kind === 'kana'
-        ? question.mode === 'kana-to-typing'
+        ? question.mode === 'kana-to-typing' || question.mode === 'romaji-to-kana-typing'
         : question.mode === 'word-to-typing' || question.mode === 'romaji-to-kana-typing'
     if (needsInput) inputRef.current?.focus()
   }, [stage, question])
@@ -469,11 +546,15 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
     }
   }
 
-  /** Composition d'un mot en kana (clavier kana virtuel) */
+  /** Composition en kana (mot ou kana) avec le clavier kana virtuel */
   const submitCompose = () => {
-    if (!question || question.kind !== 'word' || question.mode !== 'romaji-to-kana-typing') return
+    if (!question || question.mode !== 'romaji-to-kana-typing') return
     if (lockedRef.current || !typed) return
-    if (record(null, typed === question.target.kana, typed)) speak(question.target.kana)
+    const ok =
+      question.kind === 'kana'
+        ? kanaTypedMatches(typed, question.target)
+        : typed === question.target.kana
+    if (record(null, ok, typed)) speak(question.target.kana)
   }
 
   const appendKana = (ch: string) => {
@@ -546,7 +627,7 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             e.preventDefault()
             select(opt)
           }
-        } else if (e.key === 'Enter' && question.kind === 'word' && question.mode === 'romaji-to-kana-typing') {
+        } else if (e.key === 'Enter' && question.mode === 'romaji-to-kana-typing') {
           e.preventDefault()
           submitCompose()
         }
@@ -1261,7 +1342,9 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
       : question.kind === 'kana'
         ? question.mode === 'kana-to-typing'
           ? t.practice.keyboardHintTyping
-          : t.practice.keyboardHintDraw
+          : question.mode === 'romaji-to-kana-typing'
+            ? t.practice.keyboardHintCompose
+            : t.practice.keyboardHintDraw
         : question.mode === 'word-to-typing'
           ? t.practice.keyboardHintTyping
           : t.practice.keyboardHintCompose
@@ -1305,6 +1388,20 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                   </span>
                 ) : (
                   t.practice.answeredWrong(typedValue || '—')
+                )
+              }
+              if (q.mode === 'romaji-to-kana-typing') {
+                const typedKana = outcome.typed ?? ''
+                if (!typedKana) return t.practice.answeredWrong('—')
+                const phonetic = kanaToRomaji(typedKana)
+                return (
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <span>{t.practice.youAnswered}</span>
+                    <strong className="font-jp text-sm leading-none font-semibold text-ink">
+                      {typedKana}
+                    </strong>
+                    {phonetic && <span className="font-serif">({phonetic})</span>}
+                  </span>
                 )
               }
               return outcome.helped ? t.practice.answeredHelp : t.practice.answeredDraw
@@ -1381,21 +1478,30 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
             <p className="label text-shu">{info.label}</p>
             <p className="mt-2 text-sm text-muted">{info.prompt}</p>
 
-            {/* Écriture demandée pour les questions de mots */}
-            {question.kind === 'word' && (
-              <div className="mt-3 flex items-center justify-center">
-                <span
-                  className={cx(
-                    'label rounded-[3px] border px-2 py-1 text-[10px] leading-none',
-                    question.script === 'hiragana'
-                      ? 'border-shu/45 bg-shu/[0.07] text-shu'
-                      : 'border-ai/45 bg-ai/[0.07] text-ai',
-                  )}
-                >
-                  {t.scripts[question.script].name}
-                </span>
-              </div>
-            )}
+            {/* Écriture demandée pour les questions de mots et le mode « Écrire un kana » */}
+            {(() => {
+              const shownScript =
+                question.kind === 'word'
+                  ? question.script
+                  : question.mode === 'romaji-to-kana-typing'
+                    ? question.target.script
+                    : null
+              if (!shownScript) return null
+              return (
+                <div className="mt-3 flex items-center justify-center">
+                  <span
+                    className={cx(
+                      'label rounded-[3px] border px-2 py-1 text-[10px] leading-none',
+                      shownScript === 'hiragana'
+                        ? 'border-shu/45 bg-shu/[0.07] text-shu'
+                        : 'border-ai/45 bg-ai/[0.07] text-ai',
+                    )}
+                  >
+                    {t.scripts[shownScript].name}
+                  </span>
+                </div>
+              )
+            })()}
 
             {/* Lire un kana */}
             {question.kind === 'kana' && question.mode === 'kana-to-romaji' && (
@@ -1750,58 +1856,82 @@ export function PracticePage({ onStats, onPlayingChange }: Props) {
                       </div>
 
                       <div className="mt-4 rounded-[3px] border border-line bg-paper p-2">
-                        <div className="grid gap-1">
-                          {KANA_ROWS[question.script]
-                            .filter((r) => r.group === 'base' || r.group === 'voiced')
-                            .map((row) => (
-                              <div key={row.id} className="grid grid-cols-5 gap-1">
-                                {row.cells.map((k, i) =>
-                                  k ? (
-                                    <button
-                                      key={k.id}
-                                      type="button"
-                                      onClick={() => appendKana(k.kana)}
-                                      aria-label={t.practice.composeKeyAria(k.kana)}
-                                      className="grid h-10 cursor-pointer place-items-center rounded-[3px] font-jp text-lg leading-none text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
-                                    >
-                                      {k.kana}
-                                    </button>
-                                  ) : (
-                                    <span key={`empty-${row.id}-${i}`} aria-hidden="true" />
-                                  ),
-                                )}
-                              </div>
-                            ))}
-                          <div className="grid grid-cols-5 gap-1">
-                            <span aria-hidden="true" />
-                            {(question.script === 'katakana' ? ['ャ', 'ュ', 'ョ'] : ['ゃ', 'ゅ', 'ょ']).map(
-                              (sm) => (
-                                <button
-                                  key={sm}
-                                  type="button"
-                                  onClick={() => appendKana(sm)}
-                                  aria-label={t.practice.composeKeyAria(sm)}
-                                  className="grid h-10 cursor-pointer place-items-center rounded-[3px] font-jp text-base leading-none text-ink-soft transition-colors hover:bg-ink hover:text-paper active:scale-95"
-                                >
-                                  {sm}
-                                </button>
-                              ),
-                            )}
-                            <span aria-hidden="true" />
-                          </div>
-                          {question.script === 'katakana' && (
-                            <div className="grid grid-cols-5 gap-1">
-                              <button
-                                type="button"
-                                onClick={() => appendKana('ー')}
-                                aria-label={t.practice.composeKeyAria('ー')}
-                                className="col-span-5 grid h-9 cursor-pointer place-items-center rounded-[3px] bg-ink/[0.05] font-jp text-lg leading-none text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
-                              >
-                                ー
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                        <ComposeKeypad script={question.script} onKey={appendKana} />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+            {/* Écrire un kana : composer le kana (clavier japonais ou pavé) */}
+            {question.kind === 'kana' && question.mode === 'romaji-to-kana-typing' && (
+              <div className="py-5">
+                <div className="flex min-h-24 flex-col items-center justify-center gap-1.5">
+                  <span className={cx('font-serif leading-none font-medium text-ink', romajiSize(question.target.romaji))}>
+                    <MacronText text={question.target.romaji} />
+                  </span>
+                </div>
+
+                <div className="mx-auto mt-4 w-full max-w-sm">
+                  <input
+                    value={typed}
+                    onChange={(e) => {
+                      if (lockedRef.current) return
+                      setTyped(e.target.value.slice(0, 4))
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      // Pendant la composition IME (clavier japonais), Entrée valide la conversion, pas la réponse
+                      const composing = e.nativeEvent.isComposing || e.keyCode === 229
+                      if (composing) return
+                      e.preventDefault()
+                      submitCompose()
+                    }}
+                    ref={inputRef}
+                    disabled={answered}
+                    lang="ja"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t.practice.composeEmpty}
+                    aria-label={t.practice.composeAria}
+                    className="min-h-[3.6rem] w-full rounded-[3px] border border-line-strong bg-paper px-4 py-2 text-center font-jp text-3xl leading-none tracking-wide text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal placeholder:text-faint focus:border-ink disabled:opacity-60"
+                  />
+                  {!answered && (
+                    <>
+                      <div className="mt-2 flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={backspaceKana}
+                          disabled={typed.length === 0}
+                          aria-label={t.practice.composeBackspace}
+                          title={t.practice.composeBackspace}
+                          className="btn btn-outline btn-sm"
+                        >
+                          ⌫
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTyped('')}
+                          disabled={typed.length === 0}
+                          className="btn btn-ghost btn-sm"
+                        >
+                          <TrashIcon className="h-3.5 w-3.5" />
+                          {t.practice.composeClear}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={submitCompose}
+                          disabled={typed.length === 0}
+                          className="btn btn-primary btn-sm"
+                        >
+                          {t.practice.composeValidate}
+                        </button>
+                      </div>
+
+                      <div className="mt-4 rounded-[3px] border border-line bg-paper p-2">
+                        <ComposeKeypad script={question.target.script} onKey={appendKana} withLong={false} />
                       </div>
                     </>
                   )}
