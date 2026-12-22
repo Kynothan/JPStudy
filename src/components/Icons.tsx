@@ -151,3 +151,32 @@ export function SystemIcon({ className }: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function GridIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+    </StrokeIcon>
+  )
+}
+
+export function QuizIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="m8.5 12 2.5 2.5 4.5-5" />
+    </StrokeIcon>
+  )
+}
+
+export function ChartIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M4 20h16" />
+      <path d="M7 20v-6M12 20V8M17 20v-9" />
+    </StrokeIcon>
+  )
+}

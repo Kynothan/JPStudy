@@ -31,7 +31,7 @@ function LangSwitch() {
             aria-label={t.lang[l]}
             title={t.lang[l]}
             className={cx(
-              'h-8 cursor-pointer px-2 text-[11px] font-semibold tracking-wider uppercase transition-colors',
+              'h-8 cursor-pointer px-2 text-[11px] font-semibold tracking-wider uppercase transition-colors sm:h-9 sm:px-2.5',
               active ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
             )}
           >
@@ -64,11 +64,11 @@ function ThemeSwitch() {
             aria-label={t.theme[id]}
             title={t.theme[id]}
             className={cx(
-              'grid h-8 w-8 cursor-pointer place-items-center transition-colors',
+              'grid h-8 w-8 cursor-pointer place-items-center transition-colors sm:h-9 sm:w-9',
               active ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
             )}
           >
-            <Icon className="h-[15px] w-[15px]" />
+            <Icon className="h-[15px] w-[15px] sm:h-4 sm:w-4" />
           </button>
         )
       })}
@@ -127,27 +127,6 @@ export function Header({ route, onNavigate }: Props) {
           <VoiceSettings />
         </div>
       </div>
-
-      {/* Onglets mobiles */}
-      <nav className="wrap grid grid-cols-4 md:hidden" aria-label={t.nav.mainAria}>
-        {ROUTE_IDS.map((id) => {
-          const active = route === id
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onNavigate(id)}
-              aria-current={active ? 'page' : undefined}
-              className={cx(
-                'cursor-pointer border-t border-line py-2.5 text-center text-[13px] transition-colors',
-                active ? 'font-medium text-ink shadow-[inset_0_2px_0_var(--shu)]' : 'text-muted hover:text-ink',
-              )}
-            >
-              {t.nav[id]}
-            </button>
-          )
-        })}
-      </nav>
     </header>
   )
 }

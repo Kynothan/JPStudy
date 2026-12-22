@@ -166,7 +166,7 @@ export function WritingPage({ target }: Props) {
             </div>
           </div>
 
-          <div className="tile-grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-8">
+          <div className="tile-grid grid-cols-7 min-[430px]:grid-cols-8 sm:grid-cols-10 lg:grid-cols-8">
             {KANA_ROWS[script].flatMap((r) => r.items).map((k) => {
               const active = k.kana === selectedChar
               return (

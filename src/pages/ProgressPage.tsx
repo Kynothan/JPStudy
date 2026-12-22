@@ -217,7 +217,7 @@ export function ProgressPage({ stats, onReset, onQuiz }: Props) {
                     type="button"
                     onClick={() => speak(kana.kana)}
                     aria-label={t.voice.testAria(kana.kana)}
-                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                    className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
                   >
                     <SpeakerIcon className="h-4 w-4" />
                   </button>

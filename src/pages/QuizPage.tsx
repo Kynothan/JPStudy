@@ -23,6 +23,8 @@ import {
 
 interface Props {
   onStats: (kanaId: string, correct: boolean) => void
+  /** Signale au parent qu'une session est en cours (masque la barre de navigation basse). */
+  onPlayingChange?: (playing: boolean) => void
 }
 
 interface Answer {
@@ -59,7 +61,7 @@ function SectionHead({ index, title }: { index: string; title: string }) {
   )
 }
 
-export function QuizPage({ onStats }: Props) {
+export function QuizPage({ onStats, onPlayingChange }: Props) {
   const { t } = useI18n()
   const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG)
   const [stage, setStage] = useState<Stage>('config')
@@ -87,6 +89,12 @@ export function QuizPage({ onStats }: Props) {
       stopSpeaking()
     }
   }, [])
+
+  // Prévenir le parent (barre de navigation basse masquée pendant les questions)
+  useEffect(() => {
+    onPlayingChange?.(stage === 'playing')
+    return () => onPlayingChange?.(false)
+  }, [stage, onPlayingChange])
 
   // Audio automatique en mode écoute
   useEffect(() => {
@@ -594,7 +602,7 @@ export function QuizPage({ onStats }: Props) {
                       <button
                         type="button"
                         onClick={() => speak(m.question.target.kana)}
-                        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                        className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
                         aria-label={t.voice.testAria(m.question.target.kana)}
                       >
                         <SpeakerIcon className="h-4 w-4" />

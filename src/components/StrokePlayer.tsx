@@ -113,7 +113,7 @@ export function StrokePlayer({ kana, autoPlay = false, accent = 'shu', className
           type="button"
           onClick={togglePlay}
           disabled={total === 0}
-          className="btn btn-primary h-9 w-9 rounded-[3px] p-0"
+          className="btn btn-primary h-10 w-10 rounded-[3px] p-0 sm:h-9 sm:w-9"
           aria-label={playLabel}
           title={playLabel}
         >

@@ -192,7 +192,7 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
                   onClick={() => speakSequence(row.items.map((k) => k.kana))}
                   aria-label={t.kanaPage.rowListenAria(t.rows[row.id].label)}
                   title={t.kanaPage.rowListenTitle(t.rows[row.id].label)}
-                  className="grid h-7 w-7 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+                  className="grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
                 >
                   <SpeakerIcon className="h-3.5 w-3.5" />
                 </button>

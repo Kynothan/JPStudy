@@ -11,7 +11,7 @@ export function IconButton({ className, ...props }: ButtonHTMLAttributes<HTMLBut
     <button
       type="button"
       className={cx(
-        'grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-[3px] border border-line bg-transparent text-muted transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-paper active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-transparent disabled:hover:text-muted',
+        'grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[3px] border border-line bg-transparent text-muted transition-colors duration-150 hover:border-ink hover:bg-ink hover:text-paper active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-transparent disabled:hover:text-muted sm:h-9 sm:w-9',
         className,
       )}
       {...props}

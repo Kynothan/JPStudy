@@ -34,20 +34,20 @@ export function VoiceSettings() {
         aria-label={t.voice.buttonAria}
         title={current ? t.voice.buttonTitle(current.name) : t.voice.buttonAria}
         className={cx(
-          'grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] border transition-colors duration-150',
+          'grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] border transition-colors duration-150 sm:h-9 sm:w-9',
           open
             ? 'border-ink bg-ink text-paper'
             : 'border-line text-muted hover:border-ink hover:text-ink',
         )}
       >
-        <SpeakerIcon className="h-[15px] w-[15px]" />
+        <SpeakerIcon className="h-[15px] w-[15px] sm:h-4 sm:w-4" />
       </button>
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-0 z-[60]" onClick={() => setOpen(false)} aria-hidden="true" />
           <div
-            className="animate-pop-in absolute top-full right-0 z-50 mt-2 w-[19.5rem] max-w-[calc(100vw-2rem)] rounded-[4px] border border-line-strong bg-surface p-4 shadow-[var(--shadow)]"
+            className="animate-pop-in absolute top-full right-0 z-[60] mt-2 w-[19.5rem] max-w-[calc(100vw-2rem)] rounded-[4px] border border-line-strong bg-surface p-4 shadow-[var(--shadow)]"
             role="dialog"
             aria-label={t.voice.panelAria}
           >

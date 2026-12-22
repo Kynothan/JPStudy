@@ -8,6 +8,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 ## Fonctionnalités
 
 - **Bilingue français / anglais et thèmes clair / sombre / système** — interface traduite (langue du navigateur détectée au premier lancement, choix mémorisé), thème « papier washi » clair, thème « encre sumi » sombre ou thème du système (suit `prefers-color-scheme` en direct). Préférences enregistrées dans le `localStorage`.
+- **Pensé pour le téléphone** — barre de navigation basse façon application (icônes + libellés, masquée pendant les questions de quiz), en-tête compact sur une ligne, cibles tactiles agrandies, prise en charge de `safe-area-inset` (encoche iPhone) et aucune rangée d'onglets à faire défiler.
 - **Tableaux gojūon interactifs** — hiragana et katakana, organisés par séries (voyelles, K, S, T, N, H, M, Y, R, W, ん). Clic sur un kana → fiche détaillée.
 - **Audio** — prononciation de chaque kana et de chaque série via la synthèse vocale `ja-JP` du navigateur (aucun fichier audio à héberger). La voix la plus naturelle est choisie automatiquement (voix neuronales « Natural/Neural » en priorité, puis Google, avant les voix système), avec un **sélecteur de voix et un réglage de vitesse** (0,4× à 1,1×, vitesse par défaut 0,75× pour un kana et 0,79× pour une série) accessibles par l'icône haut-parleur de l'en-tête.
 - **Ordre des traits animé** — tracés SVG issus de [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0), avec lecture automatique, trait par trait.
@@ -70,7 +71,7 @@ src/
     progress.ts           # statistiques par kana (localStorage)
     quiz.ts               # génération des questions et des distracteurs
   components/
-    Header.tsx, Footer.tsx, VoiceSettings.tsx
+    Header.tsx, Footer.tsx, VoiceSettings.tsx, BottomNav.tsx
     StrokePlayer.tsx      # animation de l'ordre des traits
     WritingPad.tsx        # canvas de tracé libre
     KanaDetail.tsx        # fiche kana (audio, tracé, entraînement)
