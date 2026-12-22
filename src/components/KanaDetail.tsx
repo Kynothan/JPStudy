@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { Kana } from '../data/kana'
 import { rowOf } from '../data/kana'
+import { getStrokes } from '../data/strokes'
 import { accuracyOf, masteryOf, type KanaStat } from '../lib/progress'
 import { speak, useJaVoiceAvailable } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
@@ -29,6 +30,8 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
   const accuracy = accuracyOf(stat)
   const mastery = masteryOf(stat)
   const accentText = kana.script === 'hiragana' ? 'text-shu' : 'text-ai'
+  const hasStrokes = Boolean(getStrokes(kana.kana))
+  const isMulti = [...kana.kana].length > 1
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -74,8 +77,18 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
 
           <div className="grid md:grid-cols-[0.95fr_1.05fr]">
             {/* Fiche */}
-            <div className="flex flex-col items-center gap-4 border-b border-line px-6 py-8 md:border-r md:border-b-0">
-              <span className="font-serif text-[7.5rem] leading-none font-medium text-ink select-none sm:text-[9rem]">
+            <div
+              className={cx(
+                'flex flex-col items-center gap-4 border-b border-line px-6 py-8',
+                hasStrokes && 'md:border-r md:border-b-0',
+              )}
+            >
+              <span
+                className={cx(
+                  'font-serif leading-none font-medium text-ink select-none',
+                  isMulti ? 'text-[5.5rem] sm:text-[6.5rem]' : 'text-[7.5rem] sm:text-[9rem]',
+                )}
+              >
                 {kana.kana}
               </span>
 
@@ -96,17 +109,19 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
                   <SpeakerIcon className="h-4 w-4" />
                   {t.common.listen}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPractice(kana.kana)
-                    onClose()
-                  }}
-                  className="btn btn-outline"
-                >
-                  <PenIcon className="h-4 w-4" />
-                  {t.detail.practice}
-                </button>
+                {hasStrokes && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPractice(kana.kana)
+                      onClose()
+                    }}
+                    className="btn btn-outline"
+                  >
+                    <PenIcon className="h-4 w-4" />
+                    {t.detail.practice}
+                  </button>
+                )}
               </div>
 
               {!jaVoice && (
@@ -132,10 +147,18 @@ export function KanaDetail({ kana, stat, onClose, onPractice }: Props) {
               </div>
             </div>
 
-            {/* Ordre des traits */}
-            <div className="p-5 sm:p-6">
-              <StrokePlayer kana={kana.kana} autoPlay accent={kana.script === 'hiragana' ? 'shu' : 'ai'} />
-            </div>
+            {/* Ordre des traits (sauf combinaisons yōon, sans tracé propre) */}
+            {hasStrokes ? (
+              <div className="p-5 sm:p-6">
+                <StrokePlayer kana={kana.kana} autoPlay accent={kana.script === 'hiragana' ? 'shu' : 'ai'} />
+              </div>
+            ) : (
+              <div className="flex items-center p-5 sm:p-6">
+                <p className="border border-line bg-paper px-4 py-3 text-[13px] leading-relaxed text-muted">
+                  {t.detail.yoonNoStrokes}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

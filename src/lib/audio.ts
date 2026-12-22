@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { ALL_KANA, KANA_BY_CHAR, KANA_ROWS } from '../data/kana'
+import { WORDS } from '../data/words'
+import { READING_EXAMPLES } from '../data/reading'
 
 type Listener = () => void
 
@@ -31,9 +33,13 @@ for (const row of KANA_ROWS.hiragana) {
   ROW_AUDIO[row.items.map((k) => k.romaji).join('-')] = `${AUDIO_BASE}rows/${row.id}.mp3`
 }
 
-/** Mots/phrases prononcés par l'interface (test de voix) */
+/** Mots prononcés dans les quiz de mots, le test de voix et les exemples des règles de lecture */
 const WORD_AUDIO: Record<string, string> = {
   'こんにちは': `${AUDIO_BASE}words/konnichiwa.mp3`,
+}
+for (const w of WORDS) WORD_AUDIO[w.kana] = `${AUDIO_BASE}words/${w.id}.mp3`
+for (const ex of READING_EXAMPLES) {
+  if (!(ex.kana in WORD_AUDIO)) WORD_AUDIO[ex.kana] = `${AUDIO_BASE}examples/${ex.id}.mp3`
 }
 
 export interface AudioState {

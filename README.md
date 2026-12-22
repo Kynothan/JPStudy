@@ -9,12 +9,14 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 
 - **Bilingue français / anglais et thèmes clair / sombre / système** — interface traduite (langue du navigateur détectée au premier lancement, choix mémorisé), thème « papier washi » clair, thème « encre sumi » sombre ou thème du système (suit `prefers-color-scheme` en direct). Préférences enregistrées dans le `localStorage`.
 - **Pensé pour le téléphone** — barre de navigation basse façon application (icônes + libellés, masquée pendant les questions de quiz), en-tête compact sur une ligne, cibles tactiles agrandies, prise en charge de `safe-area-inset` (encoche iPhone) et aucune rangée d'onglets à faire défiler.
-- **Tableaux gojūon interactifs** — hiragana et katakana, organisés par séries (voyelles, K, S, T, N, H, M, Y, R, W, ん). Clic sur un kana → fiche détaillée. Un encadré avant les tableaux explique la différence entre hiragana et katakana et quand chaque écriture s'utilise.
-- **Audio intégré** — le site embarque sa propre voix japonaise : les **46 sons de kana** (`public/audio/kana/*.mp3`, partagés entre hiragana et katakana), les **11 séries** (`public/audio/rows/*.mp3`, ex. あ、い、う、え、お) et un mot de test (`こんにちは`), capturés depuis la voix japonaise **« Google 日本語 »** du navigateur Chrome (celle de la synthèse vocale) puis découpés et **égalisés en niveau** (même énergie perçue sur tout le clip, référence « あ », −16,5 dBFS RMS) — 58 fichiers MP3 48 kHz, 128 kb/s, ~720 Ko au total. Le son est donc **identique partout et sur tous les appareils, même sans voix ni langue japonaise installée** dans le navigateur ou le système : aucune synthèse vocale du navigateur n'est utilisée (le lecteur est simplement débloqué au premier geste de l'utilisateur, puis une lecture bloquée par la politique d'autoplay est rejouée au geste suivant). Un **réglage de vitesse** (0,4× à 1,1×, par défaut 0,75× pour un kana et 0,79× pour une série) reste disponible via l'icône haut-parleur de l'en-tête.
+- **Tableaux gojūon interactifs** — hiragana et katakana, organisés en trois sections : **sons de base** (voyelles, K, S, T, N, H, M, Y, R, W, ん), **sons voisés** (dakuten が・ざ・だ・ば et handakuten ぱ) et **combinaisons yōon** (きゃ・しゃ・ちゃ… : 104 kana par écriture, 208 au total). Clic sur un kana → fiche détaillée. Un encadré avant les tableaux explique la différence entre hiragana et katakana et quand chaque écriture s'utilise. Les sons voisés ont leurs tracés KanjiVG (fiche + entraînement à l'écriture) ; les combinaisons, écrites en deux caractères, ont une fiche sans ordre des traits propre.
+- **Audio intégré** — le site embarque sa propre voix japonaise : les **102 sons de kana** (`public/audio/kana/*.mp3` : 46 de base partagés hiragana/katakana, 23 voisés et 33 combinaisons yōon), les **27 séries** (`public/audio/rows/*.mp3`), les **24 mots** des quiz de mots (`public/audio/words/*.mp3`) et les **14 exemples** des règles de lecture (`public/audio/examples/*.mp3`), capturés depuis la voix japonaise **« Google 日本語 »** du navigateur Chrome puis découpés et **égalisés en niveau** (référence « あ », −16,5 dBFS RMS) — 168 fichiers MP3 48 kHz, 128 kb/s, ~2,3 Mo au total. Le son est donc **identique partout et sur tous les appareils, même sans voix ni langue japonaise installée** dans le navigateur ou le système : aucune synthèse vocale du navigateur n'est utilisée (le lecteur est simplement débloqué au premier geste de l'utilisateur, puis une lecture bloquée par la politique d'autoplay est rejouée au geste suivant). Un **réglage de vitesse** (0,4× à 1,1×, par défaut 0,75× pour un kana et 0,79× pour une série) reste disponible via l'icône haut-parleur de l'en-tête.
 - **Ordre des traits animé** — tracés SVG issus de [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0), joués trait par trait **en boucle** avec lecture/pause, bouton « Refaire le tracé » et navigation trait précédent / suivant.
-- **Entraînement à l'écriture** — case de tracé au doigt ou à la souris (canvas) avec modèle en filigrane masquable, **effacement du dernier trait** ou de tout le tracé ; cliquer un kana dans le sélecteur joue son son.
+- **Entraînement à l'écriture** — case de tracé au doigt ou à la souris (canvas) avec modèle en filigrane masquable, **effacement du dernier trait** ou de tout le tracé ; cliquer un kana dans le sélecteur joue son son. Le sélecteur propose les kana de base et les sons voisés (71 par écriture, ceux qui ont des tracés de référence).
+- **Règles de lecture** — une page dédiée (`/JPStudy/reading`) qui explique en cinq fiches ce que les tableaux n'apprennent pas : particules は・へ・を, petit っ, voyelles longues, ん, combinaisons yōon. Chaque règle est illustrée par des exemples audio (わたしは, きって, おかあさん, しんぶん, りょこう…).
 - **Entraînement** — session **illimitée** : les questions s'enchaînent jusqu'au bouton « Terminer » qui affiche le bilan (score, erreurs à revoir). Écritures **cumulables** (hiragana et/ou katakana, chacune avec ses propres séries à cocher), **cinq types de questions** cumulables également : Lire un kana (QCM), Retrouver le kana (QCM, son joué automatiquement), Écouter un son (QCM), Écrire la lecture (saisie au clavier, variantes `si`/`shi` acceptées) et Dessiner le kana. Pour ce dernier, l'écriture attendue (**Hiragana** en vermillon ou **Katakana** en bleu) est indiquée au-dessus de la lecture, et les traits tracés prennent la couleur de cette écriture (comme dans la vue Écriture et « Voir l'écriture ») ; **chaque trait est comparé au tracé de référence** (KanjiVG) : un trait correct est conservé et validé, un trait incorrect est retiré (simple message « réessayez », **aucun indice affiché**) ; le kana est validé automatiquement quand tous les traits sont reconnus. Un bouton **« Aide »** (à gauche d'« Effacer ») affiche les pointillés du prochain trait, mais le kana est alors **compté comme faux** (le dessin reste obligatoire : il faut tracer tous les traits). Le **son du kana choisi** est joué dès qu'on sélectionne une réponse (et à la validation d'une saisie clavier). Tout se passe sur la même page ; **après chaque réponse**, une **pop-up de retour** apparaît en bas de l'écran avec une marge sur chaque bord (y compris sur mobile) et un fond grisé uniforme derrière. C'est la pop-up elle-même qui change de couleur — **jade si c'est juste, vermillon si c'est faux** — avec un **sceau** animé (coche ou croix dans un anneau, façon tampon) assorti. Il montre la bonne réponse en kana + rōmaji, ce qui a été répondu, et les boutons « Écouter » / « Voir l'écriture ». On passe à la suivante par un **clic n'importe où sur l'écran** (ou Entrée), sans bouton « Suivant ». Révision des erreurs, raccourcis clavier 1–4.
-- **Progression** — statistiques par kana (découvert, en cours, en bonne voie, maîtrisé), précision globale, kana à revoir, réinitialisation. Tout est stocké dans le `localStorage` du navigateur.
+- **Entraînement sur les mots** — même page `/JPStudy/practice`, catégorie **Mots** : 24 mots courants en hiragana regroupés en 4 thèmes (animaux, nourriture, nature, quotidien), avec emoji et traduction FR/EN. Cinq types de questions : **Lire un mot** (QCM rōmaji), **Retrouver un mot** (lecture + son → choisir le mot en japonais), **Écouter un mot** (QCM), **Écrire la lecture** (saisie du rōmaji, variante proche affichée en feedback) et le mode inverse **Écrire en japonais** : le mot est donné en rōmaji (ex. sushi) et se compose **avec un clavier de kana à l'écran** (46 touches de base, effacer le dernier kana, tout effacer, valider) — pas de dessin pour les mots. Les questions ne touchent pas la progression par kana ; le bilan liste les mots à revoir avec leur sens.
+- **Progression** — statistiques par kana (découvert, en cours, en bonne voie, maîtrisé — 208 kana : base, voisés et combinaisons), précision globale, kana à revoir, réinitialisation. Tout est stocké dans le `localStorage` du navigateur.
 
 ## Stack technique
 
@@ -22,7 +24,7 @@ Site web pour apprendre les **kana** japonais : les 46 **hiragana** (ひらが�
 - [Vite 8](https://vite.dev)
 - [Tailwind CSS 4](https://tailwindcss.com) — jetons de thème sémantiques (`--paper`, `--ink`, `--shu`, `--ai`…) déclarés par thème puis exposés via `@theme inline`
 - i18n et thème maison, sans dépendance : contextes React (`src/i18n`, `src/theme`), dictionnaires typés FR/EN, persistance `localStorage`
-- `react-router` non utilisé : la navigation repose sur l'API History (`/JPStudy/`, `/JPStudy/writing`, `/JPStudy/practice`, `/JPStudy/progress`) avec `pushState`/`popstate`. Comme GitHub Pages n'a pas de réécriture serveur, le build copie `index.html` en `404.html` (plugin Vite) pour que les liens directs et les rechargements chargent l'application ; les anciens liens (`#/quiz`, `#/ecriture`, `#/progression`, `/JPStudy/ecriture`…) sont redirigés automatiquement.
+- `react-router` non utilisé : la navigation repose sur l'API History (`/JPStudy/`, `/JPStudy/writing`, `/JPStudy/practice`, `/JPStudy/reading`, `/JPStudy/progress`) avec `pushState`/`popstate`. Comme GitHub Pages n'a pas de réécriture serveur, le build copie `index.html` en `404.html` (plugin Vite) pour que les liens directs et les rechargements chargent l'application ; les anciens liens (`#/quiz`, `#/ecriture`, `#/progression`, `/JPStudy/ecriture`…) sont redirigés automatiquement.
 
 ## Direction artistique
 
@@ -63,13 +65,15 @@ src/
   theme/
     ThemeContext.tsx      # clair / sombre / système, data-theme, écoute prefers-color-scheme
   data/
-    kana.ts               # les 92 kana (hiragana + katakana), séries, rōmaji alternatifs
-    strokes.json          # tracés d'ordre des traits (KanjiVG)
+    kana.ts               # 104 kana par écriture (base, voisés, combinaisons), séries, rōmaji alternatifs
+    words.ts              # 24 mots (hiragana, rōmaji, sens FR/EN, emoji, thèmes)
+    reading.ts            # exemples des règles de lecture
+    strokes.json          # tracés d'ordre des traits (KanjiVG, base + sons voisés)
     strokes.ts            # accès typé aux tracés
   lib/
     audio.ts              # lecture des mp3 intégrés (voix unique, sans synthèse vocale)
     progress.ts           # statistiques par kana (localStorage)
-    quiz.ts               # génération des questions et des distracteurs
+    quiz.ts               # génération des questions kana/mots et des distracteurs
   components/
     Header.tsx, Footer.tsx, VoiceSettings.tsx, BottomNav.tsx
     StrokePlayer.tsx      # animation de l'ordre des traits
@@ -79,6 +83,7 @@ src/
   pages/
     KanaPage.tsx          # tableaux gojūon
     WritingPage.tsx       # entraînement à l'écriture
+    ReadingPage.tsx       # règles de lecture illustrées
     QuizPage.tsx          # config + quiz + résultats
     ProgressPage.tsx      # tableau de bord de progression
 ```

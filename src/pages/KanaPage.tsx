@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KANA_ROWS, SCRIPTS, SCRIPT_KANA, type Kana, type KanaScript } from '../data/kana'
+import { KANA_ROWS, SCRIPTS, SCRIPT_KANA, rowsOfGroup, type Kana, type KanaRow, type KanaScript } from '../data/kana'
 import { masteryOf, type StatsMap } from '../lib/progress'
 import { speak, speakSequence, stopSpeaking } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
@@ -28,6 +28,70 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
   const hoverText = script === 'hiragana' ? 'group-hover:text-shu' : 'group-hover:text-ai'
   const vowelsH = KANA_ROWS.hiragana[0].items
   const vowelsK = KANA_ROWS.katakana[0].items
+
+  const renderRow = (row: KanaRow) => {
+    const multi = row.group === 'yoon'
+    return (
+      <article key={row.id} className="border-b border-line py-5">
+        <header className="mb-3 flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-2.5">
+            <h3
+              className={cx(
+                'font-serif font-semibold',
+                multi ? 'text-base sm:text-[1.05rem]' : 'text-lg',
+                accentText,
+              )}
+            >
+              {row.gojuon}
+            </h3>
+            <span className="label text-faint">{t.rows[row.id].label}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => speakSequence(row.items.map((k) => k.kana))}
+            aria-label={t.kanaPage.rowListenAria(t.rows[row.id].label)}
+            title={t.kanaPage.rowListenTitle(t.rows[row.id].label)}
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
+          >
+            <SpeakerIcon className="h-3.5 w-3.5" />
+          </button>
+        </header>
+
+        <div className="tile-grid grid-cols-5">
+          {row.cells.map((k, i) => {
+            if (!k) return <div key={`empty-${row.id}-${i}`} aria-hidden="true" />
+            const level = masteryOf(stats[k.id])
+            return (
+              <button
+                key={k.id}
+                type="button"
+                onClick={() => {
+                  speak(k.kana)
+                  setSelected(k)
+                }}
+                aria-label={t.kanaPage.kanaAria(k.kana, k.romaji)}
+                className="group relative flex cursor-pointer flex-col items-center justify-center gap-1.5 py-3.5 transition-colors hover:bg-ink/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shu sm:py-4"
+              >
+                {level > 0 && (
+                  <MasteryDot level={level} label={t.mastery[level]} className="absolute top-2 right-2" />
+                )}
+                <span
+                  className={cx(
+                    'font-jp leading-none text-ink transition-colors',
+                    multi ? 'text-[1.2rem] sm:text-[1.4rem]' : 'text-[1.75rem] sm:text-[2.05rem]',
+                    hoverText,
+                  )}
+                >
+                  {k.kana}
+                </span>
+                <span className="text-[11px] text-faint">{k.romaji}</span>
+              </button>
+            )
+          })}
+        </div>
+      </article>
+    )
+  }
 
   return (
     <div>
@@ -217,57 +281,33 @@ export function KanaPage({ stats, onPractice, onQuiz }: Props) {
         </div>
 
         <div className="grid gap-x-10 md:grid-cols-2">
-          {KANA_ROWS[script].map((row) => (
-            <article key={row.id} className="border-b border-line py-5">
-              <header className="mb-3 flex items-baseline justify-between gap-2">
-                <div className="flex items-baseline gap-2.5">
-                  <h3 className={cx('font-serif text-lg font-semibold', accentText)}>{row.gojuon}</h3>
-                  <span className="label text-faint">{t.rows[row.id].label}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => speakSequence(row.items.map((k) => k.kana))}
-                  aria-label={t.kanaPage.rowListenAria(t.rows[row.id].label)}
-                  title={t.kanaPage.rowListenTitle(t.rows[row.id].label)}
-                  className="grid h-8 w-8 cursor-pointer place-items-center rounded-[3px] text-muted transition-colors hover:bg-ink hover:text-paper"
-                >
-                  <SpeakerIcon className="h-3.5 w-3.5" />
-                </button>
-              </header>
+          {rowsOfGroup(script, 'base').map(renderRow)}
+        </div>
 
-              <div className="tile-grid grid-cols-5">
-                {row.cells.map((k, i) => {
-                  if (!k) return <div key={`empty-${row.id}-${i}`} aria-hidden="true" />
-                  const level = masteryOf(stats[k.id])
-                  return (
-                    <button
-                      key={k.id}
-                      type="button"
-                      onClick={() => {
-                        speak(k.kana)
-                        setSelected(k)
-                      }}
-                      aria-label={t.kanaPage.kanaAria(k.kana, k.romaji)}
-                      className="group relative flex cursor-pointer flex-col items-center justify-center gap-1.5 py-3.5 transition-colors hover:bg-ink/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shu sm:py-4"
-                    >
-                      {level > 0 && (
-                        <MasteryDot level={level} label={t.mastery[level]} className="absolute top-2 right-2" />
-                      )}
-                      <span
-                        className={cx(
-                          'font-jp text-[1.75rem] leading-none text-ink transition-colors sm:text-[2.05rem]',
-                          hoverText,
-                        )}
-                      >
-                        {k.kana}
-                      </span>
-                      <span className="text-[11px] text-faint">{k.romaji}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </article>
-          ))}
+        {/* Sons voisés (dakuten / handakuten) */}
+        <div className="mt-8 border-t border-line pt-8 sm:mt-10 sm:pt-10">
+          <div className="border-b border-line pb-3">
+            <h2 className="font-serif text-[1.35rem] leading-tight font-semibold text-ink sm:text-[1.55rem]">
+              {t.kanaPage.voicedTitle}
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-muted">{t.kanaPage.voicedNote}</p>
+          </div>
+          <div className="grid gap-x-10 md:grid-cols-2">
+            {rowsOfGroup(script, 'voiced').map(renderRow)}
+          </div>
+        </div>
+
+        {/* Combinaisons (yōon) */}
+        <div className="mt-8 border-t border-line pt-8 sm:pt-10">
+          <div className="border-b border-line pb-3">
+            <h2 className="font-serif text-[1.35rem] leading-tight font-semibold text-ink sm:text-[1.55rem]">
+              {t.kanaPage.yoonTitle}
+            </h2>
+            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-muted">{t.kanaPage.yoonNote}</p>
+          </div>
+          <div className="grid gap-x-10 md:grid-cols-2">
+            {rowsOfGroup(script, 'yoon').map(renderRow)}
+          </div>
         </div>
 
         <p className="mt-5 max-w-2xl text-xs leading-relaxed text-faint">{t.kanaPage.legendNote}</p>

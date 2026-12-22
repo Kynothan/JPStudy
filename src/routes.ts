@@ -1,6 +1,6 @@
-export type Route = 'kana' | 'writing' | 'practice' | 'progress'
+export type Route = 'kana' | 'writing' | 'practice' | 'reading' | 'progress'
 
-export const ROUTE_IDS: Route[] = ['kana', 'writing', 'practice', 'progress']
+export const ROUTE_IDS: Route[] = ['kana', 'writing', 'practice', 'reading', 'progress']
 
 /** Base du site (ex. « /JPStudy/ ») — reprise de la config Vite */
 const BASE_PATH = import.meta.env.BASE_URL
@@ -10,6 +10,7 @@ const ALIASES: Record<string, Route> = {
   quiz: 'practice',
   ecriture: 'writing',
   progression: 'progress',
+  regles: 'reading',
 }
 
 /** Chemin d'une route (sans le dièse) */

@@ -8,6 +8,7 @@ import {
   scriptOfChar,
   type KanaScript,
 } from '../data/kana'
+import { getStrokes } from '../data/strokes'
 import { speak, useJaVoiceAvailable } from '../lib/audio'
 import { useI18n } from '../i18n/I18nContext'
 import { StrokePlayer } from '../components/StrokePlayer'
@@ -188,7 +189,10 @@ export function WritingPage({ target }: Props) {
           </div>
 
           <div className="tile-grid grid-cols-7 min-[430px]:grid-cols-8 sm:grid-cols-10 lg:grid-cols-8">
-            {KANA_ROWS[script].flatMap((r) => r.items).map((k) => {
+            {KANA_ROWS[script]
+              .flatMap((r) => r.items)
+              .filter((k) => Boolean(getStrokes(k.kana)))
+              .map((k) => {
               const active = k.kana === selectedChar
               return (
                 <button

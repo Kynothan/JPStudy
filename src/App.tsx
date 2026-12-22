@@ -5,6 +5,7 @@ import { BottomNav } from './components/BottomNav'
 import { KanaPage } from './pages/KanaPage'
 import { WritingPage } from './pages/WritingPage'
 import { QuizPage } from './pages/QuizPage'
+import { ReadingPage } from './pages/ReadingPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { applyAnswer, loadStats, saveStats, type StatsMap } from './lib/progress'
 import { parseLocation, pathFor, type Route } from './routes'
@@ -70,6 +71,7 @@ export default function App() {
         {route === 'kana' && <KanaPage stats={stats} onPractice={openWriting} onQuiz={() => go('practice')} />}
         {route === 'writing' && <WritingPage target={writingTarget} />}
         {route === 'practice' && <QuizPage onStats={recordAnswer} onPlayingChange={setQuizPlaying} />}
+        {route === 'reading' && <ReadingPage />}
         {route === 'progress' && <ProgressPage stats={stats} onReset={resetStats} onQuiz={() => go('practice')} />}
       </main>
 

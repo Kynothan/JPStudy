@@ -1,5 +1,7 @@
 import type { KanaScript, RowId } from '../data/kana'
-import type { QuizMode } from '../lib/quiz'
+import type { ReadingRuleId } from '../data/reading'
+import type { WordThemeId } from '../data/words'
+import type { QuizMode, WordQuizMode } from '../lib/quiz'
 
 export type Lang = 'fr' | 'en'
 
@@ -13,6 +15,7 @@ export const fr = {
     kana: 'Kana',
     writing: 'Écriture',
     practice: 'Entraînement',
+    reading: 'Règles',
     progress: 'Progression',
     mainAria: 'Navigation principale',
     homeAria: 'JPStudy — accueil',
@@ -46,6 +49,22 @@ export const fr = {
     ra: { label: 'Série R', short: 'R' },
     wa: { label: 'Série W', short: 'W' },
     n: { label: 'N nasalisé', short: 'ん' },
+    ga: { label: 'Série G (voisée)', short: 'G' },
+    za: { label: 'Série Z (voisée)', short: 'Z' },
+    da: { label: 'Série D (voisée)', short: 'D' },
+    ba: { label: 'Série B (voisée)', short: 'B' },
+    pa: { label: 'Série P (semi-voisée)', short: 'P' },
+    kya: { label: 'Combinaisons KY', short: 'KY' },
+    sha: { label: 'Combinaisons SH', short: 'SH' },
+    cha: { label: 'Combinaisons CH', short: 'CH' },
+    nya: { label: 'Combinaisons NY', short: 'NY' },
+    hya: { label: 'Combinaisons HY', short: 'HY' },
+    mya: { label: 'Combinaisons MY', short: 'MY' },
+    rya: { label: 'Combinaisons RY', short: 'RY' },
+    gya: { label: 'Combinaisons GY', short: 'GY' },
+    ja: { label: 'Combinaisons J', short: 'J' },
+    bya: { label: 'Combinaisons BY', short: 'BY' },
+    pya: { label: 'Combinaisons PY', short: 'PY' },
   } as Record<RowId, { label: string; short: string }>,
   scripts: {
     hiragana: {
@@ -67,7 +86,7 @@ export const fr = {
     titleLead: 'Maîtrisez les kana,',
     titleAccent: 'un trait à la fois.',
     intro:
-      "Les 46 hiragana et les 46 katakana réunis dans un tableau interactif : cliquez sur un kana pour l'écouter, découvrir l'ordre de ses traits et vous entraîner à l'écrire. Puis vérifiez vos acquis avec des quiz ciblés.",
+      "Les 46 hiragana et les 46 katakana, leurs sons voisés et leurs combinaisons, réunis dans des tableaux interactifs : cliquez sur un kana pour l'écouter, découvrir l'ordre de ses traits et vous entraîner à l'écrire. Puis vérifiez vos acquis avec des quiz ciblés.",
     ctaQuiz: 'Lancer un entraînement',
     ctaTables: 'Explorer les tableaux',
     factAudio: 'Audio japonais',
@@ -85,6 +104,12 @@ export const fr = {
     },
     scriptsNote:
       "Les deux écritures notent exactement les mêmes 46 sons : changer d’écriture ne change pas la prononciation (あ et ア se lisent tous les deux « a »).",
+    voicedTitle: 'Sons voisés',
+    voicedNote:
+      "Les deux petits traits (゛, dakuten) voisent la consonne — か → が — et le petit rond (゜, handakuten) rend la consonne semi-voisée : は → ぱ.",
+    yoonTitle: 'Combinaisons (yōon)',
+    yoonNote:
+      "Un kana de la série き, し, ち, に, ひ, み, り (ou sa forme voisée) suivi d’un petit ゃ, ゅ ou ょ forme un seul son : き + ゃ → kya.",
     tablesTitle: 'Tableaux gojūon',
     tablesSummary: (total: number, learned: number) =>
       `${total} kana · ${learned} déjà découvert${learned > 1 ? 's' : ''}.`,
@@ -102,6 +127,8 @@ export const fr = {
     dialogAria: (kana: string) => `Détails du kana ${kana}`,
     alt: 'Aussi transcrit',
     practice: "S'entraîner à écrire",
+    yoonNoStrokes:
+      "Une combinaison (yōon) s'écrit avec deux caractères — par exemple き + ゃ. Elle n'a donc pas d'ordre des traits propre : voir l'ordre des traits de chaque kana séparément.",
     noVoiceWarning:
       "Aucune voix japonaise détectée sur cet appareil : l'audio peut être muet. Vous pouvez en installer une dans les paramètres linguistiques du système.",
     notReviewed: 'Pas encore révisé',
@@ -147,8 +174,95 @@ export const fr = {
     kanaAria: (kana: string, romaji: string) => `${kana} (${romaji})`,
   },
 
+  wordThemes: {
+    animals: 'Animaux',
+    food: 'Nourriture',
+    nature: 'Nature',
+    life: 'Quotidien',
+  } as Record<WordThemeId, string>,
+  reading: {
+    eyebrow: 'Règles de lecture · 読み方',
+    title: 'Les règles de lecture',
+    intro:
+      "Cinq règles suffisent pour lire presque tous les textes en kana. Touchez un exemple pour l'écouter.",
+    listenHint: 'Touchez un exemple pour l’écouter',
+    examplesAria: (kana: string) => `Écouter ${kana}`,
+    rules: {
+      particles: {
+        title: 'Les particules changent de son',
+        body: "Quand un kana est une particule grammaticale, il change de prononciation : は se lit « wa », へ se lit « e » et を se lit « o » (を ne s'écrit que comme particule).",
+      },
+      sokuon: {
+        title: 'Le petit っ : une pause',
+        body: "Un petit っ devant une consonne marque une courte pause : la consonne suivante est comme doublée. En rōmaji, on double cette consonne (kitte, gakkō).",
+      },
+      longVowels: {
+        title: 'Les voyelles longues',
+        body: "Quand une voyelle de la même série suit une voyelle, le son est tenu deux fois plus longtemps : お + う, お + お, え + い, う + う. En rōmaji, on écrit souvent â, ô, û ou ei.",
+      },
+      n: {
+        title: 'Le ん',
+        body: "ん ne se prononce jamais seul : il forme une syllabe qui se termine par un « n » et prend l'articulation de la consonne suivante (m devant m, b, p ; n ailleurs).",
+      },
+      yoon: {
+        title: 'Les combinaisons (yōon)',
+        body: "Un kana de la série き, し, ち, に, ひ, み, り (ou leur forme voisée) suivi d'un petit ゃ, ゅ ou ょ forme un seul son : き + ゃ → kya. Avec し, ち et じ, la lecture change : sha, cha, ja.",
+      },
+    } as Record<ReadingRuleId, { title: string; body: string }>,
+  },
+
   quiz: {
     eyebrow: 'Entraînement · 練習',
+    categoryLabel: 'Catégorie',
+    categoryKana: 'Kana',
+    categoryWords: 'Mots',
+    categoryWordsJp: 'ことば',
+    titleWords: 'Testez vos mots',
+    introWords:
+      'Choisissez les mots et les types de questions : lire, retrouver, écouter, écrire la lecture ou écrire en japonais.',
+    sectionWords: 'Mots à réviser',
+    wordPoolSummary: (words: number) =>
+      words === 0
+        ? 'Aucun mot sélectionné'
+        : `${words} mot${words > 1 ? 's' : ''} sélectionné${words > 1 ? 's' : ''} · session illimitée`,
+    wordPoolEmptyHint: 'Sélectionnez au moins un mot pour commencer.',
+    wordModes: {
+      'word-to-romaji': {
+        label: 'Lire un mot',
+        hint: "Un mot s'affiche : choisissez sa lecture en rōmaji.",
+        prompt: 'Comment se lit ce mot ?',
+      },
+      'romaji-to-word': {
+        label: 'Retrouver un mot',
+        hint: 'Un mot est donné en rōmaji et son joué : choisissez-le en japonais.',
+        prompt: 'Quel mot correspond à cette lecture ?',
+      },
+      'listen-to-word': {
+        label: 'Écouter un mot',
+        hint: 'Un mot est prononcé : choisissez celui que vous entendez.',
+        prompt: 'Quel mot entendez-vous ?',
+      },
+      'word-to-typing': {
+        label: 'Écrire la lecture',
+        hint: "Un mot s'affiche : tapez sa lecture en rōmaji (ex. sushi).",
+        prompt: 'Écrivez la lecture de ce mot',
+      },
+      'romaji-to-kana-typing': {
+        label: 'Écrire en japonais',
+        hint: 'Un mot est donné en rōmaji : composez-le avec les kana (pas de dessin).',
+        prompt: 'Écrivez ce mot en japonais',
+      },
+    } as Record<WordQuizMode, { label: string; hint: string; prompt: string }>,
+    drawNeedsStrokesHint:
+      "Le dessin compare les traits : cochez au moins une série de base ou voisée (les combinaisons n'ont pas de tracé propre).",
+    keyboardHintCompose: 'Touchez les kana pour composer le mot, puis validez.',
+    composeAria: 'Votre réponse en kana',
+    composeEmpty: 'Touchez les kana ci-dessous',
+    composeBackspace: 'Effacer le dernier kana',
+    composeClear: 'Tout effacer',
+    composeValidate: 'Valider',
+    composeKeyAria: (kana: string) => `Ajouter ${kana}`,
+    wordMeaningLine: (emoji: string, meaning: string) => `${emoji} ${meaning}`,
     title: 'Testez vos kana',
     intro:
       'Choisissez les écritures, les séries et les types de questions. Chaque réponse alimente votre suivi de progression.',
@@ -214,6 +328,7 @@ export const fr = {
     answeredWrong: (answer: string) => `Vous avez répondu « ${answer} »`,
     answeredDraw: 'Kana non reconnu (dessin)',
     typePlaceholder: 'ex. a',
+    typePlaceholderWord: 'ex. sushi',
     typeAria: 'Votre réponse en rōmaji',
     typeCheck: 'Valider',
     selfCheck: 'Avais-tu ce kana ?',
@@ -240,6 +355,7 @@ export const fr = {
       mistakes: 'Erreurs',
       toReview: 'À revoir',
       kanaCount: (n: number) => `${n} kana`,
+      wordCount: (n: number) => `${n} mot${n > 1 ? 's' : ''}`,
       noMistakes:
         'Aucune erreur à revoir. Changez de mode ou augmentez le nombre de questions pour corser le tout !',
       reviewMistakes: 'Réviser mes erreurs',
@@ -334,6 +450,7 @@ export const en: Messages = {
     kana: 'Kana',
     writing: 'Writing',
     practice: 'Practice',
+    reading: 'Rules',
     progress: 'Progress',
     mainAria: 'Main navigation',
     homeAria: 'JPStudy — home',
@@ -367,6 +484,22 @@ export const en: Messages = {
     ra: { label: 'R row', short: 'R' },
     wa: { label: 'W row', short: 'W' },
     n: { label: 'Syllabic N', short: 'ん' },
+    ga: { label: 'G row (voiced)', short: 'G' },
+    za: { label: 'Z row (voiced)', short: 'Z' },
+    da: { label: 'D row (voiced)', short: 'D' },
+    ba: { label: 'B row (voiced)', short: 'B' },
+    pa: { label: 'P row (semi-voiced)', short: 'P' },
+    kya: { label: 'KY combinations', short: 'KY' },
+    sha: { label: 'SH combinations', short: 'SH' },
+    cha: { label: 'CH combinations', short: 'CH' },
+    nya: { label: 'NY combinations', short: 'NY' },
+    hya: { label: 'HY combinations', short: 'HY' },
+    mya: { label: 'MY combinations', short: 'MY' },
+    rya: { label: 'RY combinations', short: 'RY' },
+    gya: { label: 'GY combinations', short: 'GY' },
+    ja: { label: 'J combinations', short: 'J' },
+    bya: { label: 'BY combinations', short: 'BY' },
+    pya: { label: 'PY combinations', short: 'PY' },
   },
   scripts: {
     hiragana: {
@@ -388,7 +521,7 @@ export const en: Messages = {
     titleLead: 'Learn the kana,',
     titleAccent: 'one stroke at a time.',
     intro:
-      'All 46 hiragana and 46 katakana in one interactive chart: click a kana to hear it, study its stroke order and practise writing it — then check what stuck with a focused quiz.',
+      'All 46 hiragana and 46 katakana, their voiced sounds and their combinations in interactive charts: click a kana to hear it, study its stroke order and practise writing it — then check what stuck with a focused quiz.',
     ctaQuiz: 'Start a quiz',
     ctaTables: 'Browse the charts',
     factAudio: 'Japanese audio',
@@ -406,6 +539,12 @@ export const en: Messages = {
     },
     scriptsNote:
       'Both scripts write exactly the same 46 sounds: switching script does not change the pronunciation (あ and ア are both read “a”).',
+    voicedTitle: 'Voiced sounds',
+    voicedNote:
+      'Two small strokes (゛, dakuten) voice the consonant — か → が — and the small circle (゜, handakuten) makes it semi-voiced: は → ぱ.',
+    yoonTitle: 'Combinations (yōon)',
+    yoonNote:
+      'A kana from the き, し, ち, に, ひ, み, り series (or its voiced form) followed by a small ゃ, ゅ or ょ makes a single sound: き + ゃ → kya.',
     tablesTitle: 'Gojūon charts',
     tablesSummary: (total: number, learned: number) =>
       `${total} kana · ${learned} learned so far.`,
@@ -423,6 +562,8 @@ export const en: Messages = {
     dialogAria: (kana: string) => `Details for the kana ${kana}`,
     alt: 'Also written',
     practice: 'Practise writing',
+    yoonNoStrokes:
+      'A combination (yōon) is written with two characters — for example き + ゃ — so it has no stroke order of its own: see each kana separately.',
     noVoiceWarning:
       'No Japanese voice was found on this device, so audio may be silent. You can add one in your system language settings.',
     notReviewed: 'Not reviewed yet',
@@ -467,8 +608,94 @@ export const en: Messages = {
     kanaAria: (kana: string, romaji: string) => `${kana} (${romaji})`,
   },
 
+  wordThemes: {
+    animals: 'Animals',
+    food: 'Food',
+    nature: 'Nature',
+    life: 'Everyday',
+  },
+  reading: {
+    eyebrow: 'Reading rules · 読み方',
+    title: 'Reading rules',
+    intro: 'Five rules are enough to read almost any kana text. Tap an example to hear it.',
+    listenHint: 'Tap an example to hear it',
+    examplesAria: (kana: string) => `Listen to ${kana}`,
+    rules: {
+      particles: {
+        title: 'Particles change sound',
+        body: 'When a kana is a grammatical particle its pronunciation changes: は is read “wa”, へ is read “e” and を is read “o” (を is only used as a particle).',
+      },
+      sokuon: {
+        title: 'Small っ: a short pause',
+        body: 'A small っ before a consonant marks a short pause: the next consonant is doubled. In romaji this consonant is written twice (kitte, gakkō).',
+      },
+      longVowels: {
+        title: 'Long vowels',
+        body: 'When a vowel of the same series follows a vowel, the sound is held twice as long: お + う, お + お, え + い, う + う. In romaji this is often written â, ô, û or ei.',
+      },
+      n: {
+        title: 'The ん',
+        body: 'ん never stands alone: it forms a syllable ending in an “n” sound and takes the shape of the following consonant (m before m, b, p; n elsewhere).',
+      },
+      yoon: {
+        title: 'Combinations (yōon)',
+        body: 'A kana from the き, し, ち, に, ひ, み, り series (or its voiced form) followed by a small ゃ, ゅ or ょ makes a single sound: き + ゃ → kya. With し, ち and じ the reading changes: sha, cha, ja.',
+      },
+    },
+  },
+
   quiz: {
     eyebrow: 'Practice · 練習',
+    categoryLabel: 'Category',
+    categoryKana: 'Kana',
+    categoryWords: 'Words',
+    categoryWordsJp: 'ことば',
+    titleWords: 'Test your words',
+    introWords:
+      'Pick the words and question types: read, match, listen, type the reading or write in Japanese.',
+    sectionWords: 'Words to review',
+    wordPoolSummary: (words: number) =>
+      words === 0
+        ? 'No word selected'
+        : `${words} word${words > 1 ? 's' : ''} selected · unlimited session`,
+    wordPoolEmptyHint: 'Select at least one word to start.',
+    wordModes: {
+      'word-to-romaji': {
+        label: 'Read a word',
+        hint: 'A word appears: pick how it is read in romaji.',
+        prompt: 'How is this word read?',
+      },
+      'romaji-to-word': {
+        label: 'Find the word',
+        hint: 'A word is given in romaji and played aloud: pick it in Japanese.',
+        prompt: 'Which word matches this reading?',
+      },
+      'listen-to-word': {
+        label: 'Listen to a word',
+        hint: 'A word is spoken: pick the one you hear.',
+        prompt: 'Which word do you hear?',
+      },
+      'word-to-typing': {
+        label: 'Type the reading',
+        hint: 'A word appears: type how it is read in romaji (e.g. sushi).',
+        prompt: 'Type the reading of this word',
+      },
+      'romaji-to-kana-typing': {
+        label: 'Write in Japanese',
+        hint: 'A word is given in romaji: build it with the kana keys (no drawing).',
+        prompt: 'Write this word in Japanese',
+      },
+    },
+    drawNeedsStrokesHint:
+      'Drawing compares strokes: tick at least one basic or voiced row (combinations have no stroke order of their own).',
+    keyboardHintCompose: 'Tap the kana to build the word, then check.',
+    composeAria: 'Your answer in kana',
+    composeEmpty: 'Tap the kana below',
+    composeBackspace: 'Erase the last kana',
+    composeClear: 'Clear all',
+    composeValidate: 'Check',
+    composeKeyAria: (kana: string) => `Add ${kana}`,
+    wordMeaningLine: (emoji: string, meaning: string) => `${emoji} ${meaning}`,
     title: 'Test your kana',
     intro:
       'Pick the scripts, rows and question types. Every answer feeds your progress tracking.',
@@ -532,6 +759,7 @@ export const en: Messages = {
     answeredWrong: (answer: string) => `You answered “${answer}”`,
     answeredDraw: 'Kana not recognised (drawing)',
     typePlaceholder: 'e.g. a',
+    typePlaceholderWord: 'e.g. sushi',
     typeAria: 'Your answer in romaji',
     typeCheck: 'Check',
     selfCheck: 'Was that the right kana?',
@@ -558,6 +786,7 @@ export const en: Messages = {
       mistakes: 'Mistakes',
       toReview: 'To review',
       kanaCount: (n: number) => `${n} kana`,
+      wordCount: (n: number) => `${n} word${n > 1 ? 's' : ''}`,
       noMistakes:
         'Nothing to review. Try another mode or more questions to raise the bar!',
       reviewMistakes: 'Review my mistakes',

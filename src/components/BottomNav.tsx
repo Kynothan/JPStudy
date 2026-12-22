@@ -1,7 +1,7 @@
 import { cx } from './ui'
 import { ROUTE_IDS, type Route } from '../routes'
 import { useI18n } from '../i18n/I18nContext'
-import { ChartIcon, GridIcon, PenIcon, QuizIcon } from './Icons'
+import { BookIcon, ChartIcon, GridIcon, PenIcon, QuizIcon } from './Icons'
 
 interface Props {
   route: Route
@@ -12,6 +12,7 @@ const NAV_ICONS = {
   kana: GridIcon,
   writing: PenIcon,
   practice: QuizIcon,
+  reading: BookIcon,
   progress: ChartIcon,
 } as const
 
@@ -24,7 +25,7 @@ export function BottomNav({ route, onNavigate }: Props) {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-[3px] md:hidden"
       aria-label={t.nav.mainAria}
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {ROUTE_IDS.map((id) => {
           const active = route === id
           const Icon = NAV_ICONS[id]
